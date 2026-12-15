@@ -67,24 +67,62 @@ nav b{font-size:20px;line-height:1;font-weight:400}nav .on{color:var(--gold);bor
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#1a1405;padding:9px 16px;border-radius:3px;z-index:20;display:none;font-weight:600}#toast.show{display:block}
 .rate{display:flex;margin-top:8px}.rate button{background:none;border:0;font-size:26px;line-height:1;color:#3b4d52;min-width:38px;min-height:38px;padding:0;cursor:pointer}.rate button.on{color:var(--gold)}
 .sv{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--mut)}.sv input{width:76px;padding:6px 8px;font-family:ui-monospace,Menlo,Consolas,monospace}
+/* ===== Art Deco / Dieselpunk skin ===== */
+:root{--cond:"Roboto Condensed","sans-serif-condensed","Arial Narrow","Avenir Next Condensed",Futura,"Trebuchet MS",sans-serif;--bras:linear-gradient(135deg,#f0d488,#8a6a2a 35%,#d9b45e 55%,#6e5220);--rv:radial-gradient(circle,#f7dc95 0 1.4px,#a8832f 2.4px 3.6px,#3a2a0a 4px 4.6px,transparent 5px)}
+body{background:radial-gradient(120% 50% at 50% -8%,#22383e,transparent 65%),repeating-linear-gradient(90deg,transparent 0 62px,#d4a03709 62px 63px),linear-gradient(135deg,transparent 49.6%,#d4a03714 50%,transparent 50.4%) 0 0/130px 130px,var(--bg) fixed}
+header{padding-bottom:14px;border-bottom:0;overflow:hidden}header::after{display:none}
+.deco{position:absolute;top:calc(8px + env(safe-area-inset-top));width:92px;height:54px;background:var(--l) 0 0/100% 2px,var(--l) 0 0/2px 100%,var(--l) 8px 8px/72% 1.5px,var(--l) 8px 8px/1.5px 70%,var(--l) 16px 16px/44% 1px;background-repeat:no-repeat}
+.deco.l{left:10px}.deco.r{right:10px;transform:scaleX(-1)}
+.plate{display:inline-flex;align-items:center;gap:16px;padding:6px 22px;border:3px solid transparent;border-radius:9px;background:linear-gradient(#2c2a1c,#111c1e 50%,#2c2a1c) padding-box,var(--bras) border-box;box-shadow:inset 0 0 0 2px #0009,0 6px 14px #000a;position:relative}
+.plate i{width:10px;height:10px;border-radius:50%;background:var(--rv) center/10px 10px no-repeat,#0000}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:900;font-size:30px;letter-spacing:.14em;background:linear-gradient(#fbe6a6,#d2a444 50%,#8a6420);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
+header small{display:flex;align-items:center;gap:12px;justify-content:center;margin:12px auto 0;max-width:640px;font:700 14px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:#d9b45e}
+header small::before,header small::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--brass))}header small::after{transform:scaleX(-1)}
+h2{display:flex;align-items:center;gap:12px;font:700 17px var(--cond);letter-spacing:.14em;text-transform:uppercase}
+h2::before,h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--brass))}h2::before{transform:scaleX(-1)}
+.card,.stat{border:2px solid transparent;background:linear-gradient(#1c2e33,#122024) padding-box,var(--bras) border-box;box-shadow:inset 0 0 0 3px #122024,inset 0 0 0 4px #8a6f3acc,0 8px 16px #0009}
+.card::before{inset:8px;background:var(--rv) 0 0/10px 10px no-repeat,var(--rv) 100% 0/10px 10px no-repeat,var(--rv) 0 100%/10px 10px no-repeat,var(--rv) 100% 100%/10px 10px no-repeat}
+.card{padding:20px 18px}
+.mid h3{font:700 19px/1.15 var(--cond);letter-spacing:.05em;text-transform:uppercase;color:#f3e8c9}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat{border-radius:10px;text-align:center;padding:8px 4px}
+.stat span{display:block;font:600 12px var(--cond);letter-spacing:.06em;color:var(--mut)}.stat b{font:700 21px ui-monospace,Menlo,Consolas,monospace;color:#f3e8c9;font-variant-numeric:tabular-nums}
+.dial{width:64px;flex:none}.dial svg{width:64px;height:64px;display:block;filter:drop-shadow(0 3px 3px #000b)}
+.bz{fill:#b8923f;stroke:#4a3510;stroke-width:1}.fc{fill:#efe6cc;stroke:#6e5220;stroke-width:.6}.rz{fill:none;stroke:#b5533c;stroke-width:2}.tk line{stroke:#2a2418;stroke-width:.6}.nd{stroke:#8a2414;stroke-width:1.1;stroke-linecap:round}.hb{fill:#3a2a0a}
+.dv{font:700 8px ui-monospace,Menlo,Consolas,monospace;fill:#1b1a14}.dl{font:700 4.6px system-ui,sans-serif;fill:#5a4a2a;letter-spacing:.3px}
+.sw{width:68px;height:32px;border-radius:16px;background:linear-gradient(#050a0c,#18262a);box-shadow:inset 0 3px 6px #000,0 1px 0 #8a6f3a99}
+.sw i{top:3px;left:4px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e3eaec,#7d8d92 55%,#2e3b3f);box-shadow:0 2px 3px #000}.sw i::after{display:none}
+.sw.on i{left:38px;background:radial-gradient(circle at 40% 35%,#fff3c4,#f2b33d 45%,#b5701a);box-shadow:0 0 12px 3px #f2a83066,0 2px 3px #000}
+.sl{font:700 12px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:#d9b45e}
+.btn{background:linear-gradient(#f2d17f,#c39333 48%,#8f6a1e);box-shadow:inset 0 1px 0 #fff7,0 2px 0 #3a2a0a;font:700 13px var(--cond);letter-spacing:.08em;text-transform:uppercase}.btn.g2{background:#0f1a1d;box-shadow:inset 0 0 0 1px #0009}
+input,select,textarea{border-color:var(--brass);background:#0a1316}
+.tag{font:600 12px var(--cond);letter-spacing:.06em}
+.dd{flex:1 1 200px;position:relative}.ddb,.ddh,.ddi{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;background:#0a1316;color:var(--tx);border:1px solid var(--brass);border-radius:3px;padding:10px;font:inherit;cursor:pointer}
+.ddp{margin-top:6px;border:1px solid var(--brass);background:#0c1a1d;padding:6px;max-height:340px;overflow:auto}
+.ddh{font:700 14px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:#d9b45e;margin-top:6px}.ddsub{padding:4px 0 2px 12px;border-left:2px solid var(--brass);margin:4px 0 0 8px}
+.ddi{border-color:#2b3a3f;margin-bottom:4px;padding:8px 10px}.ddi.on,.ddh.on{background:#2a2410;border-color:var(--gold);color:#f0cd7a}
+nav{background:linear-gradient(#1b2c31,#0a1215);border-top:3px solid #b08a3a;box-shadow:0 -2px 0 #4a3813,0 -10px 18px #000a}
+nav::before{content:"";position:absolute;left:50%;top:-10px;width:130px;height:8px;transform:translateX(-50%);background:linear-gradient(#d9b45e,#7a5c24);clip-path:polygon(0 100%,10% 0,90% 0,100% 100%)}
+nav button{font:700 11px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;gap:5px;padding:10px 2px 8px;border-top:0}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:linear-gradient(#3a3014,#181408);box-shadow:inset 0 0 0 1px #8a6f3a,inset 0 3px 8px #000;color:#f0cd7a}
 @media(prefers-reduced-motion:reduce){.sw i{transition:none}}
 </style></head><body>
-<header><h1>BarStock</h1><small>Cellar &amp; Cocktail Ledger</small></header>
-<main id="main"></main><datalist id="dl"></datalist><datalist id="sl"></datalist><datalist id="bl"></datalist>
+<header><i class="deco l"></i><i class="deco r"></i><div class="plate"><i></i><h1>BARSTOCK</h1><i></i></div><small id="sub"></small></header>
+<main id="main"></main><datalist id="dl"></datalist><datalist id="sl"></datalist><datalist id="bl"></datalist><datalist id="wl"></datalist>
 <nav>
-<button data-t="stock" onclick="go('stock')"><b>▥</b>Stock</button>
-<button data-t="rec" onclick="go('rec')"><b>❖</b>Recipes</button>
-<button data-t="make" onclick="go('make')"><b>◉</b>Make</button>
-<button data-t="log" onclick="go('log')"><b>✎</b>Log</button>
-<button data-t="exp" onclick="go('exp')"><b>⇩</b>Export</button>
+<button data-t="stock" onclick="go('stock')"><svg viewBox="0 0 24 24"><path d="M6 3h3v4l1.5 2.5V21h-6V9.5L6 7zM15 8h3v2.5l1.5 2.5v8h-6v-8l1.5-2.5z"/></svg>Stock</button>
+<button data-t="rec" onclick="go('rec')"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Recipes</button>
+<button data-t="make" onclick="go('make')"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-2.5 2.5-2-2L7 19l-3 1 1-3 8.5-8.5-2-2z"/></svg>Make</button>
+<button data-t="log" onclick="go('log')"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5.5H5.5V21h13V5.5H17M8.5 12h7M8.5 16h7"/></svg>Log</button>
+<button data-t="exp" onclick="go('exp')"><svg viewBox="0 0 24 24"><path d="M13 5l7 6-7 6v-3.5c-5 0-8 1.5-9 5 .5-6 3.5-9.5 9-10.5z"/></svg>Export</button>
 </nav>
 <div id="sheet" onclick="if(event.target===this)closeSheet()"></div>
 <div id="lb" onclick="this.classList.remove('show')"><img alt="Enlarged photo"></div>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
-const srt=a=>[...a].sort((x,y)=>(x==='Other')-(y==='Other')||x.localeCompare(y)),SPIRITS=['Whiskey','Vodka','Gin','Rum','Brandy','Tequila/Mezcal','Liqueurs','Bitters'],SHOWSTY=['Beer','Cider','Spirit'];
-const KEY='barstock_v1',VER='1.0.0',CATS=srt(['Spirit','Liqueur','Mixer','Bitters','Garnish','Beer','Mocktail','Other']),LTYPES=srt(['Beer','Cocktail','Spirit','Cider','Mocktail','Other']),FTYPES=srt(['Spirit','Liqueur','Mixer','Beer','Garnish','Bitters','Mocktail','Cider','Cocktail','Other']),RC=['Classic','Sour','Highball','Tiki','Other'],NUM='step="any" inputmode="decimal"';
+const srt=a=>[...a].sort((x,y)=>(x==='Other')-(y==='Other')||x.localeCompare(y)),SPIRITS=['Whiskey','Vodka','Gin','Rum','Brandy','Tequila/Mezcal','Liqueurs','Bitters'],SHOWSTY=['Beer','Cider','Spirit','Wine'];
+const KEY='barstock_v1',VER='1.0.0',CATS=srt(['Spirit','Liqueur','Mixer','Bitters','Garnish','Beer','Mocktail','Wine','Other']),LTYPES=srt(['Beer','Cocktail','Spirit','Cider','Mocktail','Wine','Other']),FTYPES=srt(['Spirit','Liqueur','Mixer','Beer','Garnish','Bitters','Mocktail','Cider','Cocktail','Wine','Other']),RC=srt(['Classic','Sour','Highball','Tiki','Wine','Other']),NUM='step="any" inputmode="decimal"';
 const $=s=>document.querySelector(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=v=>v===''||v==null||isNaN(+v)?null:+v;
@@ -99,8 +137,16 @@ const SORTS=['Alphabet A to Z','Alphabet Z to A','Cost High to Low','Cost Low to
 const ratOf=x=>x.rating>0?+x.rating:null,sortOpts=cur=>SORTS.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('');
 function sortBy(L,m,nm,co,ra){const A=[...L],ix=new Map(A.map((x,k)=>[x,k])),N=(f,d)=>(a,b)=>{const x=f(a),y=f(b);return x==null||y==null?(x==null)-(y==null):d*(x-y)||nm(a).localeCompare(nm(b))};
  return A.sort({'Alphabet A to Z':(a,b)=>nm(a).localeCompare(nm(b)),'Alphabet Z to A':(a,b)=>nm(b).localeCompare(nm(a)),'Cost High to Low':N(co,-1),'Cost Low to High':N(co,1),'Rating High to Low':N(ra,-1),'Rating Low to High':N(ra,1),'Recently Added':(a,b)=>ix.get(b)-ix.get(a)}[m])}
-function beerStyles(){const seen=new Set(SPIRITS.map(norm)),o=[];[...db.stock.filter(i=>i.cat==='Beer').map(i=>i.style),...db.log.map(e=>e.style)].forEach(s=>{s=(s||'').trim();if(s&&!seen.has(norm(s))){seen.add(norm(s));o.push(s)}});return o.sort((a,b)=>a.localeCompare(b))}
-/* ---------- storage & seed ---------- */
+const WINES=['Dessert','Fortified','Red','Rosé','Sparkling','White'],BASE={beer:[],spirit:SPIRITS,wine:WINES},TYP={beer:'Beer',spirit:'Spirit',wine:'Wine'},LISTID={Beer:'bl',Cider:'bl',Spirit:'sl',Wine:'wl'},STY_ST=['Beer','Spirit','Wine'];
+const SUB={stock:'My Stock · Beer, Wine &amp; Spirits',rec:'Recipe Book',make:'What Can I Make?',log:'Tasting Log',exp:'Data &amp; Export'};
+function styleList(k){const seen=new Set(BASE[k].map(norm)),o=[],T=TYP[k];[...db.stock.filter(i=>i.cat===T).map(i=>i.style),...db.log.filter(e=>e.type===T).map(e=>e.style)].forEach(x=>{x=(x||'').trim();if(x&&!seen.has(norm(x))){seen.add(norm(x));o.push(x)}});return[...BASE[k],...o.sort((a,b)=>a.localeCompare(b))]}
+const beerStyles=()=>styleList('beer');
+const lsMatch=e=>{const v=F.ls;if(v==='@beer')return e.type==='Beer';if(v==='@spirit')return e.type==='Spirit'||SPIRITS.some(x=>norm(x)===norm(e.style));if(v==='@wine')return e.type==='Wine';return norm(e.style)===norm(v)};
+let DD={open:false,g:''};
+const ddLabel=()=>{const v=F.ls;return !v?'All Styles':v[0]==='@'?'All '+v[1].toUpperCase()+v.slice(2)+' Styles':v};
+function ddHTML(){return`<div class="dd" id="dd" onclick="ddClick(event)"><button type="button" class="ddb" data-a="t" aria-expanded="${DD.open}"><span>${esc(ddLabel())}</span><i>▾</i></button><div class="ddp" ${DD.open?'':'hidden'}><button type="button" class="ddi ${F.ls?'':'on'}" data-a="s" data-v="">All Styles</button>${['beer','spirit','wine'].map(k=>`<div class="ddg"><button type="button" class="ddh ${F.ls==='@'+k?'on':''}" data-a="g" data-v="${k}" aria-expanded="${DD.g===k}"><span>All ${k[0].toUpperCase()+k.slice(1)} Styles</span><i>${DD.g===k?'▾':'▸'}</i></button><div class="ddsub" ${DD.g===k?'':'hidden'}>${styleList(k).map(x=>`<button type="button" class="ddi ${F.ls&&norm(F.ls)===norm(x)?'on':''}" data-a="s" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`).join('')}</div></div>`}
+function ddClick(e){const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v;if(a==='t')DD.open=!DD.open;else if(a==='g'){F.ls='@'+v;DD.g=DD.g===v?'':v}else{F.ls=v;DD.open=false}$('#dd').outerHTML=ddHTML();upd()}
+/* ---------- storage & seed ---------- *//* ---------- storage & seed ---------- */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast('Storage full. Remove some photos or export a backup.');return false}}
 function commit(){save();render()}
 function hist(i,action){db.hist.unshift({t:Date.now(),item:i.name,action,cost:i.cost,cat:i.cat,abv:i.abv,ibu:i.ibu,style:i.style,size:i.size})}
@@ -111,7 +157,7 @@ function seed(){
   S('Sweet Vermouth','Cocchi di Torino','Liqueur',16,'750ml',19.99),S('Campari','Campari','Liqueur',24,'750ml',29.99),
   S('Angostura Bitters','Angostura','Bitters',44.7,'4oz',9.99),S('Simple Syrup','Homemade','Mixer',0,'16oz',2),
   S('Lemon Juice','Fresh','Mixer',0,'8oz',3),S('Lime Juice','Fresh','Mixer',0,'8oz',3,false),
-  S('Sculpin IPA','Ballast Point','Beer',7,'6-pack 12oz',11.99,true,{style:'West Coast IPA',ibu:70})
+  S('Sculpin IPA','Ballast Point','Beer',7,'6-pack 12oz',11.99,true,{style:'West Coast IPA',ibu:70}),S('Prosecco','La Marca','Wine',11,'750ml',14.99,true,{style:'Sparkling'})
  ].forEach(i=>{db.stock.push(i);hist(i,'Added')});
  const R=(name,cat,ing,instr,garnish,glass,tags)=>db.recipes.push({id:uid(),name,cat,ing:ing.map(([n,a,u])=>({n,a,u})),instr,garnish,glass,abv:'',cost:'',tags,photo:''});
  R('Old Fashioned','Classic',[['Bourbon',2,'oz'],['Simple Syrup',.25,'oz'],['Angostura Bitters',2,'dash']],'Stir with ice for 30 seconds. Strain over a large cube.','Orange peel','Rocks',['whiskey','stirred']);
@@ -119,6 +165,7 @@ function seed(){
  R('Manhattan','Classic',[['Bourbon',2,'oz'],['Sweet Vermouth',1,'oz'],['Angostura Bitters',2,'dash']],'Stir with ice, strain into a chilled coupe.','Cherry','Coupe',['whiskey','stirred']);
  R('Whiskey Sour','Sour',[['Bourbon',2,'oz'],['Lemon Juice',.75,'oz'],['Simple Syrup',.75,'oz']],'Shake hard with ice, strain over fresh ice.','Lemon wheel','Rocks',['whiskey','shaken']);
  R('Gin Gimlet','Sour',[['Gin',2,'oz'],['Lime Juice',.75,'oz'],['Simple Syrup',.75,'oz']],'Shake with ice, strain into a chilled coupe.','Lime wheel','Coupe',['gin','shaken']);
+ R('French 75','Classic',[['Gin',1,'oz'],['Lemon Juice',.5,'oz'],['Simple Syrup',.5,'oz'],['Prosecco',3,'oz']],'Shake the first three with ice, strain into a flute, top with Prosecco.','Lemon twist','Flute',['gin','sparkling']);
  db.log.push({id:uid(),name:'Sculpin IPA',type:'Beer',brand:'Ballast Point',style:'West Coast IPA',abv:7,ibu:70,price:7,rating:4,notes:'Grapefruit and pine, crisp finish.',date:today(),place:'Taproom'},
   {id:uid(),name:'Penicillin',type:'Cocktail',brand:'',style:'',abv:22,ibu:'',price:15,rating:5,notes:'Smoky, ginger heat, honey.',date:today(),place:'Date night'});
 }
@@ -140,7 +187,8 @@ function calc(ing){let c=0,t=0,al=0,any=false;for(const g of ing){const a=num(g.
 const cost=r=>num(r.cost)!=null?+r.cost:calc(r.ing).cost,abv=r=>num(r.abv)!=null?+r.abv:calc(r.ing).abv;
 
 /* ---------- UI helpers ---------- */
-function gauge(v,max,lab){const C=2*Math.PI*19,p=v==null?0:Math.min(v/max,1);return`<div class="g"><svg viewBox="0 0 48 48"><circle class="rg" cx="24" cy="24" r="22.5"/><circle class="gt" cx="24" cy="24" r="19" stroke-dasharray="${C*.75} ${C}"/>${p?`<circle class="gv" cx="24" cy="24" r="19" stroke-dasharray="${C*.75*p} ${C}"/>`:''}<text x="24" y="27.5" text-anchor="middle">${v==null?'–':+(+v).toFixed(1)}</text></svg>${lab}</div>`}
+function gauge(v,max,lab){const p=v==null?0:Math.min(v/max,1),Rd=a=>a*Math.PI/180,th=Rd(135+270*p),pt=(r,a)=>`${24+r*Math.cos(a)} ${24+r*Math.sin(a)}`;let t='';for(let k=0;k<=8;k++){const a=Rd(135+270*k/8);t+=`<line x1="${24+(k%2?17:16)*Math.cos(a)}" y1="${24+(k%2?17:16)*Math.sin(a)}" x2="${24+18.5*Math.cos(a)}" y2="${24+18.5*Math.sin(a)}"/>`}
+return`<div class="dial"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" class="bz"/><circle cx="24" cy="24" r="19.5" class="fc"/><path class="rz" d="M${pt(17,Rd(351))}A17 17 0 0 1 ${pt(17,Rd(405))}"/><g class="tk">${t}</g>${v==null?'':`<line class="nd" x1="24" y1="24" x2="${24+15*Math.cos(th)}" y2="${24+15*Math.sin(th)}"/>`}<circle cx="24" cy="24" r="2" class="hb"/><text x="24" y="34" text-anchor="middle" class="dv">${v==null?'–':+(+v).toFixed(1)+(lab==='ABV'?'%':'')}</text><text x="24" y="40" text-anchor="middle" class="dl">${lab}</text></svg></div>`}
 const thumb=(p,ch)=>p?`<img class="th" src="${p}" alt="" onclick="zoom(this.src)">`:`<div class="th">${ch}</div>`;
 const fld=(id,l,v,t='text',a='')=>`<label class="f"><span>${l}</span><input id="${id}" type="${t}" value="${esc(v)}" ${a}></label>`;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2800)}
@@ -158,12 +206,15 @@ const stockCard=i=>`<article class="card ${i.inStock?'':'out'}"><div class="top"
 <div class="rate" role="group" aria-label="Your rating (tap the same star again to clear)">${[1,2,3,4,5].map(n=>`<button class="${n<=(i.rating||0)?'on':''}" aria-label="Rate ${n} of 5" onclick="rate('${i.id}',${n})">★</button>`).join('')}</div>
 <div class="acts"><button class="sw ${i.inStock?'on':''}" role="switch" aria-checked="${i.inStock}" aria-label="In stock" onclick="toggle('${i.id}')"><i></i></button><span class="sl">${i.inStock?'In Stock':'Out of Stock'}</span><span class="sp"></span><button class="btn s" onclick="stockForm('${i.id}')">Edit</button><button class="btn s g2" onclick="delStock('${i.id}')">Delete</button></div></article>`;
 function stockList(){const q=norm(F.s),L=db.stock.filter(i=>(!F.sc||i.cat===F.sc)&&(!q||norm(i.name+' '+i.brand+' '+i.style).includes(q)));const S=sortBy(L,F.ss,i=>norm(i.name),i=>num(i.cost),ratOf);return S.length?`<div class="grid">${S.map(stockCard).join('')}</div>`:empty('No items match. Add a bottle to start your inventory.')}
-function vStock(){return`<div class="bar"><input type="search" placeholder="Search stock" value="${esc(F.s)}" oninput="F.s=this.value;upd()"><select onchange="F.sc=this.value;upd()"><option value="">All Categories</option>${CATS.map(c=>`<option ${c===F.sc?'selected':''}>${c}</option>`).join('')}</select><select aria-label="Sort stock" onchange="F.ss=this.value;upd()">${sortOpts(F.ss)}</select><button class="btn" onclick="stockForm()">+ Add item</button></div><p class="mut m">${db.stock.filter(i=>i.inStock).length} in stock of ${db.stock.length}</p><div id="list">${stockList()}</div>
+const stats=()=>{const A=db.stock.filter(i=>i.inStock),v=A.reduce((t,i)=>t+(num(i.cost)||0),0),n=new Set(A.map(i=>norm(i.style)).filter(Boolean)).size;return`<div class="stats"><div class="stat"><span>In Stock</span><b>${A.length}</b></div><div class="stat"><span>Value</span><b>${money(v)}</b></div><div class="stat"><span>Active Styles</span><b>${n}</b></div></div>`};
+function vStock(){return`<div class="bar"><input type="search" placeholder="Search stock" value="${esc(F.s)}" oninput="F.s=this.value;upd()"><select onchange="F.sc=this.value;upd()"><option value="">All Categories</option>${CATS.map(c=>`<option ${c===F.sc?'selected':''}>${c}</option>`).join('')}</select><select aria-label="Sort stock" onchange="F.ss=this.value;upd()">${sortOpts(F.ss)}</select><button class="btn" onclick="stockForm()">+ Add item</button></div>${stats()}<div id="list">${stockList()}</div>
 <h2>Stock history</h2><div class="card"><ul class="hl">${db.hist.slice(0,30).map(h=>`<li><span class="m mut">${fdt(h.t)}</span><br>${esc(h.item)}: ${h.action} <span class="m">${money(h.cost)}</span></li>`).join('')||'<li class="mut">No history yet.</li>'}</ul></div>`}
+const stLabel=c=>c==='Spirit'?'Spirit type (e.g. Bourbon, Gin)':c==='Wine'?'Wine style (e.g. Pinot Noir, Red)':'Beer style (e.g. West Coast IPA)';
+function stChg(){const v=$('#f_cat').value;$('#fsty').hidden=!STY_ST.includes(v);$('#fibu').hidden=v!=='Beer';$('#fsl').textContent=stLabel(v);$('#f_style').setAttribute('list',LISTID[v]||'bl')}
 function stockForm(id){const i=db.stock.find(x=>x.id===id)||{cat:'Spirit'};editing=id||null;tmp=i.photo||'';
- openSheet(`<h2>${id?'Edit':'Add'} item</h2>${fld('f_name','Item name',i.name)}${fld('f_brand','Brand / brewery',i.brand)}<label class="f"><span>Category</span><select id="f_cat" onchange="$('#beer').hidden=this.value!=='Beer'">${CATS.map(c=>`<option ${c===i.cat?'selected':''}>${c}</option>`).join('')}</select></label>${fld('f_abv','ABV (%)',i.abv,'number',NUM)}<div id="beer" ${i.cat==='Beer'?'':'hidden'}>${fld('f_style','Beer style (e.g. West Coast IPA)',i.style,'text','list="bl"')}${fld('f_ibu','IBU',i.ibu,'number',NUM)}</div>${fld('f_size','Bottle / pack size (e.g. 750ml, 6-pack 12oz)',i.size)}${fld('f_cost','Purchase cost ($)',i.cost,'number',NUM)}${photoField()}${formBtns('saveStock')}`)}
+ openSheet(`<h2>${id?'Edit':'Add'} item</h2>${fld('f_name','Item name',i.name)}${fld('f_brand','Brand / brewery',i.brand)}<label class="f"><span>Category</span><select id="f_cat" onchange="stChg()">${CATS.map(c=>`<option ${c===i.cat?'selected':''}>${c}</option>`).join('')}</select></label>${fld('f_abv','ABV (%)',i.abv,'number',NUM)}<label class="f" id="fsty" ${STY_ST.includes(i.cat)?'':'hidden'}><span id="fsl">${stLabel(i.cat)}</span><input id="f_style" list="${LISTID[i.cat]||'bl'}" value="${esc(i.style)}"></label><div id="fibu" ${i.cat==='Beer'?'':'hidden'}>${fld('f_ibu','IBU',i.ibu,'number',NUM)}</div>${fld('f_size','Bottle / pack size (e.g. 750ml, 6-pack 12oz)',i.size)}${fld('f_cost','Purchase cost ($)',i.cost,'number',NUM)}${photoField()}${formBtns('saveStock')}`)}
 function saveStock(){const n=$('#f_name').value.trim();if(!n)return toast('Enter an item name');const cat=$('#f_cat').value,b=cat==='Beer';
- const d={name:n,brand:$('#f_brand').value.trim(),cat,abv:$('#f_abv').value,ibu:b?$('#f_ibu').value:'',style:b?$('#f_style').value.trim():'',size:$('#f_size').value.trim(),cost:$('#f_cost').value,photo:tmp};
+ const d={name:n,brand:$('#f_brand').value.trim(),cat,abv:$('#f_abv').value,ibu:b?$('#f_ibu').value:'',style:STY_ST.includes(cat)?$('#f_style').value.trim():'',size:$('#f_size').value.trim(),cost:$('#f_cost').value,photo:tmp};
  if(editing)Object.assign(db.stock.find(x=>x.id===editing),d);else{const it={id:uid(),inStock:true,...d};db.stock.push(it);hist(it,'Added')}
  closeSheet();commit()}
 function toggle(id){const i=db.stock.find(x=>x.id===id);i.inStock=!i.inStock;hist(i,i.inStock?'Restocked':'Finished');commit()}
@@ -204,13 +255,13 @@ function vMake(){const R=db.recipes.map(r=>({r,m:r.ing.filter(g=>!find(g.n,true)
 const logCard=e=>`<article class="card"><div class="top"><div class="mid"><h3>${esc(e.name)}</h3><p class="mut">${esc(e.brand)}</p><p class="rt">${stars(e.rating)}</p><span class="tag">${e.type}</span>${e.style?`<span class="tag">${esc(e.style)}</span>`:''}</div><div class="rowg" style="margin:0">${gauge(num(e.abv),60,'ABV')}${e.type==='Beer'?gauge(num(e.ibu),120,'IBU'):''}</div></div>
 <p class="small m">${esc(e.date)}${e.place?' at '+esc(e.place):''}, paid ${money(e.price)}</p>${e.notes?`<p class="small">${esc(e.notes)}</p>`:''}
 <div class="acts"><span class="sp"></span><button class="btn s" onclick="logForm('${e.id}')">Edit</button><button class="btn s g2" onclick="delLog('${e.id}')">Delete</button></div></article>`;
-function logList(){const q=norm(F.lq),L=db.log.filter(e=>(!F.lt||e.type===F.lt)&&(!F.ls||(F.ls==='__spirits'?e.type==='Spirit'||SPIRITS.some(x=>norm(x)===norm(e.style)):norm(e.style)===norm(F.ls)))&&(!F.lr||e.rating>=+F.lr)&&(!q||norm([e.name,e.brand,e.notes,e.place,e.style].join(' ')).includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return L.length?`<div class="grid">${L.map(logCard).join('')}</div>`:empty('No entries match. Log a drink to build your tasting history.')}
-function vLog(){const st=[...SPIRITS,...beerStyles()];return`<div class="bar"><input type="search" placeholder="Search log" value="${esc(F.lq)}" oninput="F.lq=this.value;upd()"><button class="btn" onclick="logForm()">+ Log drink</button></div><div class="bar"><select onchange="F.lt=this.value;upd()">${['',...FTYPES].map(t=>`<option value="${t}" ${t===F.lt?'selected':''}>${t||'All types'}</option>`).join('')}</select><select onchange="F.ls=this.value;upd()"><option value="">All Beer Styles</option><option value="__spirits" ${F.ls==='__spirits'?'selected':''}>All Spirit Styles</option>${st.map(s=>`<option ${s===F.ls?'selected':''}>${esc(s)}</option>`).join('')}</select><select onchange="F.lr=this.value;upd()">${[['','Any rating'],['5','5 stars'],['4','4+ stars'],['3','3+ stars']].map(([v,l])=>`<option value="${v}" ${v===F.lr?'selected':''}>${l}</option>`).join('')}</select></div><div id="list">${logList()}</div>`}
+function logList(){const q=norm(F.lq),L=db.log.filter(e=>(!F.lt||e.type===F.lt)&&(!F.ls||lsMatch(e))&&(!F.lr||e.rating>=+F.lr)&&(!q||norm([e.name,e.brand,e.notes,e.place,e.style].join(' ')).includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return L.length?`<div class="grid">${L.map(logCard).join('')}</div>`:empty('No entries match. Log a drink to build your tasting history.')}
+function vLog(){return`<div class="bar"><input type="search" placeholder="Search log" value="${esc(F.lq)}" oninput="F.lq=this.value;upd()"><button class="btn" onclick="logForm()">+ Log drink</button></div><div class="bar"><select onchange="F.lt=this.value;upd()">${['',...FTYPES].map(t=>`<option value="${t}" ${t===F.lt?'selected':''}>${t||'All types'}</option>`).join('')}</select>${ddHTML()}<select onchange="F.lr=this.value;upd()">${[['','Any rating'],['5','5 stars'],['4','4+ stars'],['3','3+ stars']].map(([v,l])=>`<option value="${v}" ${v===F.lr?'selected':''}>${l}</option>`).join('')}</select></div><div id="list">${logList()}</div>`}
 const setR=n=>{tmpR=n;document.querySelectorAll('#st button').forEach((b,i)=>b.classList.toggle('on',i<n))};
-const styLabel=t=>t==='Spirit'?'Spirit type (e.g. Whiskey, Gin)':t==='Cider'?'Cider style':'Beer style';
-function typeChg(){const v=$('#l_type').value;$('#lsty').hidden=!SHOWSTY.includes(v);$('#libu').hidden=v!=='Beer';$('#lsl').textContent=styLabel(v)}
+const styLabel=t=>t==='Spirit'?'Spirit type (e.g. Whiskey, Gin)':t==='Cider'?'Cider style':t==='Wine'?'Wine style (e.g. Pinot Noir, Red)':'Beer style';
+function typeChg(){const v=$('#l_type').value;$('#lsty').hidden=!SHOWSTY.includes(v);$('#libu').hidden=v!=='Beer';$('#lsl').textContent=styLabel(v);$('#l_style').setAttribute('list',LISTID[v]||'bl')}
 function logForm(id){const e=db.log.find(x=>x.id===id)||{type:'Cocktail',date:today()};editing=id||null;
- openSheet(`<h2>${id?'Edit':'Log'} drink</h2>${fld('l_name','Drink name',e.name)}<label class="f"><span>Type</span><select id="l_type" onchange="typeChg()">${LTYPES.map(t=>`<option ${t===e.type?'selected':''}>${t}</option>`).join('')}</select></label>${fld('l_brand','Brewery / brand',e.brand)}<label class="f" id="lsty" ${SHOWSTY.includes(e.type)?'':'hidden'}><span id="lsl">${styLabel(e.type)}</span><input id="l_style" list="sl" value="${esc(e.style)}"></label><div id="libu" ${e.type==='Beer'?'':'hidden'}>${fld('l_ibu','IBU',e.ibu,'number',NUM)}</div>${fld('l_abv','ABV (%)',e.abv,'number',NUM)}${fld('l_price','Price paid ($)',e.price,'number',NUM)}<div class="f"><span>Rating</span><div class="stars" id="st">${[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n} stars" onclick="setR(${n})">★</button>`).join('')}</div></div>${fld('l_date','Date',e.date,'date')}${fld('l_place','Location / occasion',e.place)}<label class="f"><span>Tasting notes</span><textarea id="l_notes" rows="3">${esc(e.notes)}</textarea></label>${formBtns('saveLog')}`);setR(e.rating||3)}
+ openSheet(`<h2>${id?'Edit':'Log'} drink</h2>${fld('l_name','Drink name',e.name)}<label class="f"><span>Type</span><select id="l_type" onchange="typeChg()">${LTYPES.map(t=>`<option ${t===e.type?'selected':''}>${t}</option>`).join('')}</select></label>${fld('l_brand','Brewery / brand',e.brand)}<label class="f" id="lsty" ${SHOWSTY.includes(e.type)?'':'hidden'}><span id="lsl">${styLabel(e.type)}</span><input id="l_style" list="${LISTID[e.type]||'bl'}" value="${esc(e.style)}"></label><div id="libu" ${e.type==='Beer'?'':'hidden'}>${fld('l_ibu','IBU',e.ibu,'number',NUM)}</div>${fld('l_abv','ABV (%)',e.abv,'number',NUM)}${fld('l_price','Price paid ($)',e.price,'number',NUM)}<div class="f"><span>Rating</span><div class="stars" id="st">${[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n} stars" onclick="setR(${n})">★</button>`).join('')}</div></div>${fld('l_date','Date',e.date,'date')}${fld('l_place','Location / occasion',e.place)}<label class="f"><span>Tasting notes</span><textarea id="l_notes" rows="3">${esc(e.notes)}</textarea></label>${formBtns('saveLog')}`);setR(e.rating||3)}
 function saveLog(){const n=$('#l_name').value.trim();if(!n)return toast('Enter a drink name');const b=$('#l_type').value==='Beer',sy=SHOWSTY.includes($('#l_type').value);
  const d={name:n,type:$('#l_type').value,brand:$('#l_brand').value.trim(),style:sy?$('#l_style').value.trim():'',ibu:b?$('#l_ibu').value:'',abv:$('#l_abv').value,price:$('#l_price').value,rating:tmpR,date:$('#l_date').value,place:$('#l_place').value.trim(),notes:$('#l_notes').value.trim()};
  if(editing)Object.assign(db.log.find(x=>x.id===editing),d);else db.log.push({id:uid(),...d});closeSheet();commit()}
@@ -235,7 +286,7 @@ function expStock(){dl(`barstock-stock-${stamp()}.csv`,csv([['Section','Date','I
 /* ---------- shell ---------- */
 const VIEW={stock:vStock,rec:vRec,make:vMake,log:vLog,exp:vExp},LIST={stock:stockList,rec:recList,log:logList};
 const upd=()=>{$('#list').innerHTML=LIST[tab]()};
-function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('#dl').innerHTML=db.stock.map(i=>`<option value="${esc(i.name)}">`).join('');$('#sl').innerHTML=[...SPIRITS,...beerStyles()].map(x=>`<option value="${esc(x)}">`).join('');$('#bl').innerHTML=beerStyles().map(x=>`<option value="${esc(x)}">`).join('');$('#main').innerHTML=VIEW[tab]()}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('#dl').innerHTML=db.stock.map(i=>`<option value="${esc(i.name)}">`).join('');$('#sl').innerHTML=styleList('spirit').map(x=>`<option value="${esc(x)}">`).join('');$('#wl').innerHTML=styleList('wine').map(x=>`<option value="${esc(x)}">`).join('');$('#sub').innerHTML=SUB[tab];$('#bl').innerHTML=beerStyles().map(x=>`<option value="${esc(x)}">`).join('');$('#main').innerHTML=VIEW[tab]()}
 function go(t){tab=t;render();scrollTo(0,0)}
 render();
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
