@@ -131,12 +131,12 @@ const norm=s=>String(s||'').toLowerCase().trim();
 const fdt=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const empty=t=>`<p class="empty">${t}</p>`,stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-let SV={},db,tab='stock',F={s:'',sc:'',r:'',lq:'',lt:'',ls:'',lr:'',ss:'Alphabet A to Z',rs:'Alphabet A to Z'},tmp='',editing=null,tmpR=3;
+let SV={},db,tab='stock',F={s:'',sc:'',r:'',lq:'',lt:'',ls:'',lr:'',ss:'A to Z',rs:'A to Z'},tmp='',editing=null,tmpR=3;
 
-const SORTS=['Alphabet A to Z','Alphabet Z to A','Cost High to Low','Cost Low to High','Rating High to Low','Rating Low to High','Recently Added'];
+const SORTS=['A to Z','Z to A','Cost High to Low','Cost Low to High','Rating High to Low','Rating Low to High','Recently Added'];
 const ratOf=x=>x.rating>0?+x.rating:null,sortOpts=cur=>SORTS.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('');
 function sortBy(L,m,nm,co,ra){const A=[...L],ix=new Map(A.map((x,k)=>[x,k])),N=(f,d)=>(a,b)=>{const x=f(a),y=f(b);return x==null||y==null?(x==null)-(y==null):d*(x-y)||nm(a).localeCompare(nm(b))};
- return A.sort({'Alphabet A to Z':(a,b)=>nm(a).localeCompare(nm(b)),'Alphabet Z to A':(a,b)=>nm(b).localeCompare(nm(a)),'Cost High to Low':N(co,-1),'Cost Low to High':N(co,1),'Rating High to Low':N(ra,-1),'Rating Low to High':N(ra,1),'Recently Added':(a,b)=>ix.get(b)-ix.get(a)}[m])}
+ return A.sort({'A to Z':(a,b)=>nm(a).localeCompare(nm(b)),'Z to A':(a,b)=>nm(b).localeCompare(nm(a)),'Cost High to Low':N(co,-1),'Cost Low to High':N(co,1),'Rating High to Low':N(ra,-1),'Rating Low to High':N(ra,1),'Recently Added':(a,b)=>ix.get(b)-ix.get(a)}[m])}
 const WINES=['Dessert','Fortified','Red','Rosé','Sparkling','White'],BASE={beer:[],spirit:SPIRITS,wine:WINES},TYP={beer:'Beer',spirit:'Spirit',wine:'Wine'},LISTID={Beer:'bl',Cider:'bl',Spirit:'sl',Wine:'wl'},STY_ST=['Beer','Spirit','Wine'];
 const SUB={stock:'My Stock · Beer, Wine &amp; Spirits',rec:'Recipe Book',make:'What Can I Make?',log:'Tasting Log',exp:'Data &amp; Export'};
 function styleList(k){const seen=new Set(BASE[k].map(norm)),o=[],T=TYP[k];[...db.stock.filter(i=>i.cat===T).map(i=>i.style),...db.log.filter(e=>e.type===T).map(e=>e.style)].forEach(x=>{x=(x||'').trim();if(x&&!seen.has(norm(x))){seen.add(norm(x));o.push(x)}});return[...BASE[k],...o.sort((a,b)=>a.localeCompare(b))]}
