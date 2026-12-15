@@ -66,6 +66,7 @@ nav b{font-size:20px;line-height:1;font-weight:400}nav .on{color:var(--gold);bor
 .sh{width:100%;max-width:520px;margin:auto}#lb img{max-width:100%;max-height:100%;border:2px solid var(--brass)}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#1a1405;padding:9px 16px;border-radius:3px;z-index:20;display:none;font-weight:600}#toast.show{display:block}
 .rate{display:flex;margin-top:8px}.rate button{background:none;border:0;font-size:26px;line-height:1;color:#3b4d52;min-width:38px;min-height:38px;padding:0;cursor:pointer}.rate button.on{color:var(--gold)}
+.sv{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--mut)}.sv input{width:76px;padding:6px 8px;font-family:ui-monospace,Menlo,Consolas,monospace}
 @media(prefers-reduced-motion:reduce){.sw i{transition:none}}
 </style></head><body>
 <header><h1>BarStock</h1><small>Cellar &amp; Cocktail Ledger</small></header>
@@ -92,8 +93,12 @@ const norm=s=>String(s||'').toLowerCase().trim();
 const fdt=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const empty=t=>`<p class="empty">${t}</p>`,stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-let db,tab='stock',F={s:'',sc:'',r:'',lq:'',lt:'',ls:'',lr:''},tmp='',editing=null,tmpR=3;
+let SV={},db,tab='stock',F={s:'',sc:'',r:'',lq:'',lt:'',ls:'',lr:'',ss:'Alphabet A to Z',rs:'Alphabet A to Z'},tmp='',editing=null,tmpR=3;
 
+const SORTS=['Alphabet A to Z','Alphabet Z to A','Cost High to Low','Cost Low to High','Rating High to Low','Rating Low to High','Recently Added'];
+const ratOf=x=>x.rating>0?+x.rating:null,sortOpts=cur=>SORTS.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('');
+function sortBy(L,m,nm,co,ra){const A=[...L],ix=new Map(A.map((x,k)=>[x,k])),N=(f,d)=>(a,b)=>{const x=f(a),y=f(b);return x==null||y==null?(x==null)-(y==null):d*(x-y)||nm(a).localeCompare(nm(b))};
+ return A.sort({'Alphabet A to Z':(a,b)=>nm(a).localeCompare(nm(b)),'Alphabet Z to A':(a,b)=>nm(b).localeCompare(nm(a)),'Cost High to Low':N(co,-1),'Cost Low to High':N(co,1),'Rating High to Low':N(ra,-1),'Rating Low to High':N(ra,1),'Recently Added':(a,b)=>ix.get(b)-ix.get(a)}[m])}
 function beerStyles(){const seen=new Set(SPIRITS.map(norm)),o=[];[...db.stock.filter(i=>i.cat==='Beer').map(i=>i.style),...db.log.map(e=>e.style)].forEach(s=>{s=(s||'').trim();if(s&&!seen.has(norm(s))){seen.add(norm(s));o.push(s)}});return o.sort((a,b)=>a.localeCompare(b))}
 /* ---------- storage & seed ---------- */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast('Storage full. Remove some photos or export a backup.');return false}}
@@ -119,15 +124,19 @@ function seed(){
 }
 try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!db||!db.stock){seed();save()}
-['stock','recipes','log','hist'].forEach(k=>db[k]=db[k]||[]);
+const fixU=()=>db.recipes.forEach(r=>(r.ing||[]).forEach(g=>{if(g.u==='ml')g.u='mL'}));
+['stock','recipes','log','hist'].forEach(k=>db[k]=db[k]||[]);fixU();
 
 /* ---------- calculations ---------- */
 const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const has=(a,b)=>!!b&&new RegExp('\\b'+rx(b)+'\\b').test(a);
 const find=(n,only)=>{n=norm(n);return n&&db.stock.find(i=>(!only||i.inStock)&&(has(norm(i.name),n)||has(n,norm(i.name))||has(norm(i.brand+' '+i.name),n)))};
-const oz=(a,u)=>u==='ml'?a/29.57:u==='dash'?a*.03:a;
+const oz=(a,u)=>u==='mL'?a/29.57:u==='dash'?a*.03:a;
 const sz=s=>{const m=/([\d.]+)\s*(ml|cl|l|oz)\b/i.exec(s||'');if(!m)return null;const v=+m[1],u=m[2].toLowerCase();return u==='oz'?v:v*(u==='ml'?1:u==='cl'?10:1000)/29.57};
-function calc(ing){let c=0,t=0,al=0,any=false;for(const g of ing){const a=num(g.a);if(a==null)continue;const o=oz(a,g.u),it=find(g.n,true)||find(g.n);t+=o;if(it){const s=sz(it.size),p=num(it.cost);if(s&&p!=null){c+=p/s*o;any=true}al+=o*(num(it.abv)||0)/100}}return{cost:any?c:null,abv:t?al/(t*1.25)*100:null}}
+const pc=s=>{const m=/(\d+)\s*(?:pcs?|pieces?|count|ct|slices?)\b/i.exec(s||'');return m?+m[1]:null};
+function calc(ing){let c=0,t=0,al=0,any=false;for(const g of ing){const a=num(g.a);if(a==null)continue;const it=find(g.n,true)||find(g.n),p=it?num(it.cost):null;
+ if(g.u==='slice'||g.u==='piece'){const n=it&&pc(it.size);if(n&&p!=null){c+=p/n*a;any=true}continue}
+ const o=oz(a,g.u);t+=o;if(it){const z=sz(it.size);if(z&&p!=null){c+=p/z*o;any=true}al+=o*(num(it.abv)||0)/100}}return{cost:any?c:null,abv:t?al/(t*1.25)*100:null}}
 const cost=r=>num(r.cost)!=null?+r.cost:calc(r.ing).cost,abv=r=>num(r.abv)!=null?+r.abv:calc(r.ing).abv;
 
 /* ---------- UI helpers ---------- */
@@ -148,8 +157,8 @@ const stockCard=i=>`<article class="card ${i.inStock?'':'out'}"><div class="top"
 <div class="rowg">${gauge(num(i.abv),60,'ABV')}${i.cat==='Beer'?gauge(num(i.ibu),120,'IBU'):''}<div class="m cs"><b>${money(i.cost)}</b><br><span class="mut">${esc(i.size)}</span></div></div>
 <div class="rate" role="group" aria-label="Your rating (tap the same star again to clear)">${[1,2,3,4,5].map(n=>`<button class="${n<=(i.rating||0)?'on':''}" aria-label="Rate ${n} of 5" onclick="rate('${i.id}',${n})">★</button>`).join('')}</div>
 <div class="acts"><button class="sw ${i.inStock?'on':''}" role="switch" aria-checked="${i.inStock}" aria-label="In stock" onclick="toggle('${i.id}')"><i></i></button><span class="sl">${i.inStock?'In Stock':'Out of Stock'}</span><span class="sp"></span><button class="btn s" onclick="stockForm('${i.id}')">Edit</button><button class="btn s g2" onclick="delStock('${i.id}')">Delete</button></div></article>`;
-function stockList(){const q=norm(F.s),L=db.stock.filter(i=>(!F.sc||i.cat===F.sc)&&(!q||norm(i.name+' '+i.brand+' '+i.style).includes(q)));return L.length?`<div class="grid">${L.map(stockCard).join('')}</div>`:empty('No items match. Add a bottle to start your inventory.')}
-function vStock(){return`<div class="bar"><input type="search" placeholder="Search stock" value="${esc(F.s)}" oninput="F.s=this.value;upd()"><select onchange="F.sc=this.value;upd()"><option value="">All Categories</option>${CATS.map(c=>`<option ${c===F.sc?'selected':''}>${c}</option>`).join('')}</select><button class="btn" onclick="stockForm()">+ Add item</button></div><p class="mut m">${db.stock.filter(i=>i.inStock).length} in stock of ${db.stock.length}</p><div id="list">${stockList()}</div>
+function stockList(){const q=norm(F.s),L=db.stock.filter(i=>(!F.sc||i.cat===F.sc)&&(!q||norm(i.name+' '+i.brand+' '+i.style).includes(q)));const S=sortBy(L,F.ss,i=>norm(i.name),i=>num(i.cost),ratOf);return S.length?`<div class="grid">${S.map(stockCard).join('')}</div>`:empty('No items match. Add a bottle to start your inventory.')}
+function vStock(){return`<div class="bar"><input type="search" placeholder="Search stock" value="${esc(F.s)}" oninput="F.s=this.value;upd()"><select onchange="F.sc=this.value;upd()"><option value="">All Categories</option>${CATS.map(c=>`<option ${c===F.sc?'selected':''}>${c}</option>`).join('')}</select><select aria-label="Sort stock" onchange="F.ss=this.value;upd()">${sortOpts(F.ss)}</select><button class="btn" onclick="stockForm()">+ Add item</button></div><p class="mut m">${db.stock.filter(i=>i.inStock).length} in stock of ${db.stock.length}</p><div id="list">${stockList()}</div>
 <h2>Stock history</h2><div class="card"><ul class="hl">${db.hist.slice(0,30).map(h=>`<li><span class="m mut">${fdt(h.t)}</span><br>${esc(h.item)}: ${h.action} <span class="m">${money(h.cost)}</span></li>`).join('')||'<li class="mut">No history yet.</li>'}</ul></div>`}
 function stockForm(id){const i=db.stock.find(x=>x.id===id)||{cat:'Spirit'};editing=id||null;tmp=i.photo||'';
  openSheet(`<h2>${id?'Edit':'Add'} item</h2>${fld('f_name','Item name',i.name)}${fld('f_brand','Brand / brewery',i.brand)}<label class="f"><span>Category</span><select id="f_cat" onchange="$('#beer').hidden=this.value!=='Beer'">${CATS.map(c=>`<option ${c===i.cat?'selected':''}>${c}</option>`).join('')}</select></label>${fld('f_abv','ABV (%)',i.abv,'number',NUM)}<div id="beer" ${i.cat==='Beer'?'':'hidden'}>${fld('f_style','Beer style (e.g. West Coast IPA)',i.style,'text','list="bl"')}${fld('f_ibu','IBU',i.ibu,'number',NUM)}</div>${fld('f_size','Bottle / pack size (e.g. 750ml, 6-pack 12oz)',i.size)}${fld('f_cost','Purchase cost ($)',i.cost,'number',NUM)}${photoField()}${formBtns('saveStock')}`)}
@@ -159,18 +168,26 @@ function saveStock(){const n=$('#f_name').value.trim();if(!n)return toast('Enter
  closeSheet();commit()}
 function toggle(id){const i=db.stock.find(x=>x.id===id);i.inStock=!i.inStock;hist(i,i.inStock?'Restocked':'Finished');commit()}
 function rate(id,n){const i=db.stock.find(x=>x.id===id);i.rating=i.rating===n?0:n;save();upd()}
+function rateRec(id,n){const r=db.recipes.find(x=>x.id===id);r.rating=r.rating===n?0:n;save();tab==='make'?render():upd()}
 function delStock(id){const i=db.stock.find(x=>x.id===id);if(!confirm('Delete '+i.name+'?'))return;hist(i,'Removed');db.stock=db.stock.filter(x=>x.id!==id);commit()}
 
 /* ---------- RECIPES ---------- */
-function recCard(r,miss){const c=cost(r),est=num(r.cost)==null;
+const uTxt=(u,a)=>{const p=+a!==1;return u==='dash'?(p?'dashes':'dash'):u==='slice'?(p?'slices':'slice'):u==='piece'?(p?'pieces':'piece'):u};
+const fa=v=>+(+v).toFixed(2);
+const ingLis=(r,k)=>r.ing.map(g=>{const a=num(g.a),x=a==null?'':fa(a*k);return`<li class="${find(g.n,true)?'ok':''}"><span class="m">${x} ${uTxt(g.u,x)}</span> ${esc(g.n)}</li>`}).join('');
+const costTx=(r,k)=>{const c=cost(r);return`<b>${money(c==null?null:c*k)}</b><br><span class="mut">${num(r.cost)==null?'est. ':''}${k>1?'for '+k+' servings':'per drink'}</span>`};
+function setSv(id,v){const k=Math.max(1,Math.floor(+v)||1),r=db.recipes.find(x=>x.id===id);SV[id]=k;$('#il-'+id).innerHTML=ingLis(r,k);$('#cs-'+id).innerHTML=costTx(r,k)}
+function recCard(r,miss){const k=SV[r.id]||1;
  return`<article class="card"><div class="top">${thumb(r.photo,'❖')}<div class="mid"><h3>${esc(r.name)}</h3><span class="tag">${esc(r.cat)}</span>${r.glass?`<span class="tag">${esc(r.glass)}</span>`:''}${(r.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div></div>
-<ul class="il">${r.ing.map(g=>`<li class="${find(g.n,true)?'ok':''}"><span class="m">${esc(g.a)} ${g.u==='dash'&&g.a!=1?'dashes':g.u}</span> ${esc(g.n)}</li>`).join('')}</ul>
+<ul class="il" id="il-${r.id}">${ingLis(r,k)}</ul>
+<label class="sv"><span>Servings</span><input type="number" min="1" step="1" inputmode="numeric" value="${k}" oninput="setSv('${r.id}',this.value)"></label>
 ${r.instr?`<p class="small">${esc(r.instr)}</p>`:''}${r.garnish?`<p class="small mut">Garnish: ${esc(r.garnish)}</p>`:''}
-<div class="rowg">${gauge(abv(r),60,'ABV')}<div class="m cs"><b>${money(c)}</b><br><span class="mut">${est?'est. per drink':'per drink'}</span></div></div>
+<div class="rate" role="group" aria-label="Your rating (tap the same star again to clear)">${[1,2,3,4,5].map(n=>`<button class="${n<=(r.rating||0)?'on':''}" aria-label="Rate ${n} of 5" onclick="rateRec('${r.id}',${n})">★</button>`).join('')}</div>
+<div class="rowg">${gauge(abv(r),60,'ABV')}<div class="m cs" id="cs-${r.id}">${costTx(r,k)}</div></div>
 ${miss?(miss.length?`<p class="need">Need: ${miss.map(g=>esc(g.n)).join(', ')}</p>`:'<p class="okk">All ingredients in stock</p>'):`<div class="acts"><button class="btn s" onclick="recForm('${r.id}')">Edit</button><button class="btn s g2" onclick="delRec('${r.id}')">Delete</button></div>`}</article>`}
-function recList(){const T=F.r.split(',').map(norm).filter(Boolean),L=db.recipes.filter(r=>{const h=norm(r.name+' '+r.ing.map(g=>g.n).join(' ')+' '+(r.tags||[]).join(' '));return T.every(t=>h.includes(t))});return L.length?`<div class="grid">${L.map(r=>recCard(r)).join('')}</div>`:empty('No recipes match. Try fewer ingredients or add a recipe.')}
-function vRec(){return`<div class="bar"><input type="search" placeholder="Search by ingredient: gin, lime" value="${esc(F.r)}" oninput="F.r=this.value;upd()"><button class="btn" onclick="recForm()">+ Add recipe</button></div><div id="list">${recList()}</div>`}
-const ingRow=(g={})=>`<div class="ir"><input class="in" list="dl" placeholder="Ingredient" value="${esc(g.n)}"><input class="ia" type="number" ${NUM} placeholder="Amt" value="${esc(g.a)}"><select class="iu">${['oz','ml','dash'].map(u=>`<option ${u===g.u?'selected':''}>${u}</option>`).join('')}</select><button type="button" class="x" aria-label="Remove" onclick="this.parentNode.remove()">×</button></div>`;
+function recList(){const T=F.r.split(',').map(norm).filter(Boolean),L=db.recipes.filter(r=>{const h=norm(r.name+' '+r.ing.map(g=>g.n).join(' ')+' '+(r.tags||[]).join(' '));return T.every(t=>h.includes(t))});const S=sortBy(L,F.rs,r=>norm(r.name),cost,ratOf);return S.length?`<div class="grid">${S.map(r=>recCard(r)).join('')}</div>`:empty('No recipes match. Try fewer ingredients or add a recipe.')}
+function vRec(){return`<div class="bar"><input type="search" placeholder="Search by ingredient: gin, lime" value="${esc(F.r)}" oninput="F.r=this.value;upd()"><select aria-label="Sort recipes" onchange="F.rs=this.value;upd()">${sortOpts(F.rs)}</select><button class="btn" onclick="recForm()">+ Add recipe</button></div><div id="list">${recList()}</div>`}
+const ingRow=(g={})=>`<div class="ir"><input class="in" list="dl" placeholder="Ingredient" value="${esc(g.n)}"><input class="ia" type="number" ${NUM} placeholder="Amt" value="${esc(g.a)}"><select class="iu">${[['oz','oz'],['mL','mL'],['dash','dash'],['slice','slice'],['piece','piece(s)']].map(([v,l])=>`<option value="${v}" ${v===g.u?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="x" aria-label="Remove" onclick="this.parentNode.remove()">×</button></div>`;
 function recForm(id){const r=db.recipes.find(x=>x.id===id)||{cat:'Classic',ing:[{}]};editing=id||null;tmp=r.photo||'';
  openSheet(`<h2>${id?'Edit':'Add'} recipe</h2>${fld('r_name','Name',r.name)}<label class="f"><span>Category</span><select id="r_cat">${RC.map(c=>`<option ${c===r.cat?'selected':''}>${c}</option>`).join('')}</select></label><div class="f"><span>Ingredients</span><div id="ings">${r.ing.map(ingRow).join('')}</div><button type="button" class="btn s g2" onclick="$('#ings').insertAdjacentHTML('beforeend',ingRow())">+ Ingredient</button></div><label class="f"><span>Instructions</span><textarea id="r_instr" rows="3">${esc(r.instr)}</textarea></label>${fld('r_garnish','Garnish',r.garnish)}${fld('r_glass','Glassware',r.glass)}${fld('r_abv','Estimated ABV (%). Blank = auto from stock',r.abv,'number',NUM)}${fld('r_cost','Drink cost ($). Blank = auto from stock prices',r.cost,'number',NUM)}${fld('r_tags','Tags (comma separated)',(r.tags||[]).join(', '))}${photoField()}${formBtns('saveRec')}`)}
 function saveRec(){const n=$('#r_name').value.trim();if(!n)return toast('Enter a recipe name');
@@ -187,8 +204,8 @@ function vMake(){const R=db.recipes.map(r=>({r,m:r.ing.filter(g=>!find(g.n,true)
 const logCard=e=>`<article class="card"><div class="top"><div class="mid"><h3>${esc(e.name)}</h3><p class="mut">${esc(e.brand)}</p><p class="rt">${stars(e.rating)}</p><span class="tag">${e.type}</span>${e.style?`<span class="tag">${esc(e.style)}</span>`:''}</div><div class="rowg" style="margin:0">${gauge(num(e.abv),60,'ABV')}${e.type==='Beer'?gauge(num(e.ibu),120,'IBU'):''}</div></div>
 <p class="small m">${esc(e.date)}${e.place?' at '+esc(e.place):''}, paid ${money(e.price)}</p>${e.notes?`<p class="small">${esc(e.notes)}</p>`:''}
 <div class="acts"><span class="sp"></span><button class="btn s" onclick="logForm('${e.id}')">Edit</button><button class="btn s g2" onclick="delLog('${e.id}')">Delete</button></div></article>`;
-function logList(){const q=norm(F.lq),L=db.log.filter(e=>(!F.lt||e.type===F.lt)&&(!F.ls||norm(e.style)===norm(F.ls))&&(!F.lr||e.rating>=+F.lr)&&(!q||norm([e.name,e.brand,e.notes,e.place,e.style].join(' ')).includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return L.length?`<div class="grid">${L.map(logCard).join('')}</div>`:empty('No entries match. Log a drink to build your tasting history.')}
-function vLog(){const st=[...SPIRITS,...beerStyles()];return`<div class="bar"><input type="search" placeholder="Search log" value="${esc(F.lq)}" oninput="F.lq=this.value;upd()"><button class="btn" onclick="logForm()">+ Log drink</button></div><div class="bar"><select onchange="F.lt=this.value;upd()">${['',...FTYPES].map(t=>`<option value="${t}" ${t===F.lt?'selected':''}>${t||'All types'}</option>`).join('')}</select><select onchange="F.ls=this.value;upd()"><option value="">All Beer Styles</option>${st.map(s=>`<option ${s===F.ls?'selected':''}>${esc(s)}</option>`).join('')}</select><select onchange="F.lr=this.value;upd()">${[['','Any rating'],['5','5 stars'],['4','4+ stars'],['3','3+ stars']].map(([v,l])=>`<option value="${v}" ${v===F.lr?'selected':''}>${l}</option>`).join('')}</select></div><div id="list">${logList()}</div>`}
+function logList(){const q=norm(F.lq),L=db.log.filter(e=>(!F.lt||e.type===F.lt)&&(!F.ls||(F.ls==='__spirits'?e.type==='Spirit'||SPIRITS.some(x=>norm(x)===norm(e.style)):norm(e.style)===norm(F.ls)))&&(!F.lr||e.rating>=+F.lr)&&(!q||norm([e.name,e.brand,e.notes,e.place,e.style].join(' ')).includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return L.length?`<div class="grid">${L.map(logCard).join('')}</div>`:empty('No entries match. Log a drink to build your tasting history.')}
+function vLog(){const st=[...SPIRITS,...beerStyles()];return`<div class="bar"><input type="search" placeholder="Search log" value="${esc(F.lq)}" oninput="F.lq=this.value;upd()"><button class="btn" onclick="logForm()">+ Log drink</button></div><div class="bar"><select onchange="F.lt=this.value;upd()">${['',...FTYPES].map(t=>`<option value="${t}" ${t===F.lt?'selected':''}>${t||'All types'}</option>`).join('')}</select><select onchange="F.ls=this.value;upd()"><option value="">All Beer Styles</option><option value="__spirits" ${F.ls==='__spirits'?'selected':''}>All Spirit Styles</option>${st.map(s=>`<option ${s===F.ls?'selected':''}>${esc(s)}</option>`).join('')}</select><select onchange="F.lr=this.value;upd()">${[['','Any rating'],['5','5 stars'],['4','4+ stars'],['3','3+ stars']].map(([v,l])=>`<option value="${v}" ${v===F.lr?'selected':''}>${l}</option>`).join('')}</select></div><div id="list">${logList()}</div>`}
 const setR=n=>{tmpR=n;document.querySelectorAll('#st button').forEach((b,i)=>b.classList.toggle('on',i<n))};
 const styLabel=t=>t==='Spirit'?'Spirit type (e.g. Whiskey, Gin)':t==='Cider'?'Cider style':'Beer style';
 function typeChg(){const v=$('#l_type').value;$('#lsty').hidden=!SHOWSTY.includes(v);$('#libu').hidden=v!=='Beer';$('#lsl').textContent=styLabel(v)}
@@ -210,8 +227,8 @@ const csv=rows=>'\ufeff'+rows.map(r=>r.map(c=>{c=String(c??'');return /[",\r\n]/
 const r2=v=>v==null?'':(+v).toFixed(2),r1=v=>v==null?'':(+v).toFixed(1);
 const stamp=()=>new Date().toISOString().slice(0,10);
 function expJSON(){dl(`barstock-backup-${stamp()}.json`,JSON.stringify({app:'BarStock',appVersion:VER,exportDate:new Date().toISOString(),data:db},null,1),'application/json');toast('Backup exported')}
-function imp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='BarStock'||!d.data)throw 0;if(!confirm('Replace all current data with this backup?'))return;db={stock:d.data.stock||[],recipes:d.data.recipes||[],log:d.data.log||[],hist:d.data.hist||[]};commit();toast('Backup imported')}catch(e){toast('That file is not a BarStock backup')}el.value=''};r.readAsText(f)}
-function expRec(){dl(`barstock-recipes-${stamp()}.csv`,csv([['Name','Category','Ingredients','Instructions','Garnish','Glassware','ABV %','Est. Cost $','Tags'],...db.recipes.map(r=>[r.name,r.cat,r.ing.map(g=>g.a+' '+g.u+' '+g.n).join('; '),r.instr,r.garnish,r.glass,r1(abv(r)),r2(cost(r)),(r.tags||[]).join('; ')])]),'text/csv')}
+function imp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='BarStock'||!d.data)throw 0;if(!confirm('Replace all current data with this backup?'))return;db={stock:d.data.stock||[],recipes:d.data.recipes||[],log:d.data.log||[],hist:d.data.hist||[]};fixU();commit();toast('Backup imported')}catch(e){toast('That file is not a BarStock backup')}el.value=''};r.readAsText(f)}
+function expRec(){dl(`barstock-recipes-${stamp()}.csv`,csv([['Name','Category','Ingredients','Instructions','Garnish','Glassware','ABV %','Est. Cost $','Tags','Rating'],...db.recipes.map(r=>[r.name,r.cat,r.ing.map(g=>g.a+' '+g.u+' '+g.n).join('; '),r.instr,r.garnish,r.glass,r1(abv(r)),r2(cost(r)),(r.tags||[]).join('; '),r.rating||''])]),'text/csv')}
 function expLog(){dl(`barstock-tasting-log-${stamp()}.csv`,csv([['Date','Name','Type','Brewery/Brand','Beer Style','ABV %','IBU','Price Paid $','Rating','Location/Occasion','Notes'],...db.log.map(e=>[e.date,e.name,e.type,e.brand,e.style,e.abv,e.ibu,e.price,e.rating,e.place,e.notes])]),'text/csv')}
 function expStock(){dl(`barstock-stock-${stamp()}.csv`,csv([['Section','Date','Item','Brand','Category','Status/Action','ABV %','IBU','Beer Style','Size','Cost $','Rating'],...db.stock.map(i=>['Stock','',i.name,i.brand,i.cat,i.inStock?'In Stock':'Out of Stock',i.abv,i.ibu,i.style,i.size,i.cost,i.rating||'']),...db.hist.map(h=>['History',new Date(h.t).toISOString(),h.item,'',h.cat,h.action,h.abv,h.ibu,h.style,h.size,h.cost,''])]),'text/csv')}
 
