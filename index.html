@@ -137,7 +137,7 @@ button.stat{color:var(--tx);cursor:pointer}.gh{font:700 14px var(--cond);letter-
 <script>
 'use strict';
 const srt=a=>[...a].sort((x,y)=>(x==='Other')-(y==='Other')||x.localeCompare(y)),SPIRITS=['Whiskey','Vodka','Gin','Rum','Brandy','Tequila/Mezcal','Liqueurs','Bitters'],SHOWSTY=['Beer','Cider','Spirit','Wine'];
-const KEY='barstock_v1',VER='1.0.0',CATS=srt(['Spirit','Liqueur','Mixer','Bitters','Garnish','Beer','Mocktail','Wine','Other']),LTYPES=srt(['Beer','Cocktail','Spirit','Cider','Mocktail','Wine','Other']),FTYPES=srt(['Spirit','Liqueur','Mixer','Beer','Garnish','Bitters','Mocktail','Cider','Cocktail','Wine','Other']),RC=srt(['Classic','Sour','Highball','Tiki','Wine','Other']),NUM='step="any" inputmode="decimal"';
+const KEY='barstock_v1',VER='1.0.0',CATS=srt(['Spirit','Liqueur','Mixer','Bitters','Garnish','Beer','Mocktail','Dirty Soda','Wine','Other']),LTYPES=srt(['Beer','Cocktail','Spirit','Cider','Mocktail','Dirty Soda','Wine','Other']),FTYPES=srt(['Spirit','Liqueur','Mixer','Beer','Garnish','Bitters','Mocktail','Dirty Soda','Cider','Cocktail','Wine','Other']),RC=srt(['Classic','Sour','Highball','Tiki','Dirty Soda','Wine','Other']),NUM='step="any" inputmode="decimal"';
 const $=s=>document.querySelector(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=v=>v===''||v==null||isNaN(+v)?null:+v;
