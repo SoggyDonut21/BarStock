@@ -1,9 +1,14 @@
-const CACHE = 'barstock-v8';
+const CACHE = 'barstock-v9';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
+// No automatic skipWaiting: a new version waits until the user taps "Update now"
+// (the page posts SKIP_WAITING) or until BarStock is reopened in a new session.
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
-  self.skipWaiting();
+});
+
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', e => {
