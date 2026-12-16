@@ -1,4 +1,4 @@
-const CACHE = 'barstock-v6';
+const CACHE = 'barstock-v7';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

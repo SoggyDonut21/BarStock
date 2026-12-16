@@ -110,6 +110,7 @@ button.stat{color:var(--tx);cursor:pointer}.gh{font:700 14px var(--cond);letter-
 .row2{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#0a1316;color:var(--tx);border:1px solid #2b3a3f;border-left:3px solid var(--brass);border-radius:3px;padding:11px 12px;margin-bottom:6px;font:inherit;cursor:pointer}.row2 b{color:var(--gold)}.row2 small{font-size:13px}
 .addsty{background:none;border-style:dashed;color:var(--mut);cursor:pointer}
 .fbs{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--cond);letter-spacing:.06em;text-transform:uppercase}.fbs::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}.fbs.ok::before{background:var(--ok);box-shadow:0 0 8px var(--ok)}.fbs.busy::before{background:var(--gold);animation:pl 1s infinite}.fbs.err::before{background:var(--no)}@keyframes pl{50%{opacity:.3}}
+.lnk{display:block;background:none;border:0;color:var(--gold);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;margin:14px auto 0}
 @media(prefers-reduced-motion:reduce){.sw i{transition:none}.fbs.busy::before{animation:none}}
 </style></head><body>
 <header><i class="deco l"></i><i class="deco r"></i><div class="plate"><i></i><h1>BARSTOCK</h1><i></i></div><small id="sub"></small></header>
@@ -137,7 +138,7 @@ const fdt=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const empty=t=>`<p class="empty">${t}</p>`,stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 let SV={},db,tab='stock',F={s:'',sc:'',r:'',lq:'',lt:'',ls:'',lr:'',ss:'A to Z',rs:'A to Z',sv:'in'},tmp='',editing=null,tmpR=3;
-const LUK='barstock_lu',CFK='barstock_fbcfg';let LU=+localStorage.getItem(LUK)||0,SYN={st:'Local only',cls:'',user:null,unsub:null,t:0,pend:false},FB=null;
+const LUK='barstock_lu',FLG='barstock_signed',UK='barstock_uid';let LU=+localStorage.getItem(LUK)||0,SYN={st:'Local only',cls:'',user:null,unsub:null,t:0,pend:false},FB=null;
 
 const SORTS=['A to Z','Z to A','Cost High to Low','Cost Low to High','Rating High to Low','Rating Low to High','Recently Added'];
 const ratOf=x=>x.rating>0?+x.rating:null,sortOpts=cur=>SORTS.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('');
@@ -295,24 +296,30 @@ function expRec(){dl(`barstock-recipes-${stamp()}.csv`,csv([['Name','Category','
 function expLog(){dl(`barstock-tasting-log-${stamp()}.csv`,csv([['Date','Name','Type','Brewery/Brand','Beer Style','ABV %','IBU','Price Paid $','Rating','Location/Occasion','Notes'],...db.log.map(e=>[e.date,e.name,e.type,e.brand,e.style,e.abv,e.ibu,e.price,e.rating,e.place,e.notes])]),'text/csv')}
 function expStock(){dl(`barstock-stock-${stamp()}.csv`,csv([['Section','Date','Item','Brand','Category','Status/Action','ABV %','IBU','Beer Style','Size','Cost $','Rating'],...db.stock.map(i=>['Stock','',i.name,i.brand,i.cat,i.inStock?'In Stock':'Out of Stock',i.abv,i.ibu,i.style,i.size,i.cost,i.rating||'']),...db.hist.map(h=>['History',new Date(h.t).toISOString(),h.item,'',h.cat,h.action,h.abv,h.ibu,h.style,h.size,h.cost,''])]),'text/csv')}
 
-/* ---------- optional cloud sync (Firebase) ---------- */
+/* ---------- optional cloud sync (Firebase, photos stay local) ---------- */
+const FBCFG={apiKey:"AIzaSyBDfdiVZ81vjejnr_IWX5BqsoGqZT-kId8",authDomain:"barstock-sync.firebaseapp.com",projectId:"barstock-sync",storageBucket:"barstock-sync.firebasestorage.app",messagingSenderId:"326329665417",appId:"1:326329665417:web:c9b0545ad068df78690358"};
 const FBU='https://www.gstatic.com/firebasejs/10.12.2/',tm=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 let FBP=null;
+const authMsg=e=>({'invalid-credential':'Wrong email or password','wrong-password':'Wrong email or password','user-not-found':'No account for that email','email-already-in-use':'That email already has an account. Sign in instead','weak-password':'Password needs at least 6 characters','invalid-email':'That email address looks invalid','too-many-requests':'Too many attempts. Try again later','network-request-failed':'Network problem. Check your connection'}[String(e.code||'').replace('auth/','')]||String(e.code||e.message).replace('auth/',''));
 function stat(t,c){SYN.st=t;SYN.cls=c||'';const e=$('#fbs');if(e){e.textContent=t;e.className='fbs '+SYN.cls}}
-function parseCfg(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;let x=t.slice(a,b+1),c=null;try{c=JSON.parse(x)}catch(e){try{c=JSON.parse(x.replace(/\/\/.*$/gm,'').replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g,'$1"$2":').replace(/'/g,'"').replace(/,\s*}/g,'}'))}catch(e2){}}return c&&c.apiKey&&c.projectId?c:null}
 const fbInit=()=>FBP||(FBP=fbLoad().then(f=>{if(!f)FBP=null;return f}));
-async function fbLoad(){const raw=localStorage.getItem(CFK);if(!raw)return null;if(!navigator.onLine){stat('Offline · local only','off');return null}
+async function fbLoad(){if(!navigator.onLine){stat('Offline · local only','off');return null}
  try{stat('Connecting…','busy');const [A,Au,Fs]=await Promise.all([import(FBU+'firebase-app.js'),import(FBU+'firebase-auth.js'),import(FBU+'firebase-firestore.js')]);
-  const app=A.getApps().length?A.getApp():A.initializeApp(JSON.parse(raw));FB={Au,Fs,auth:Au.getAuth(app),fs:Fs.getFirestore(app)};
-  Au.onAuthStateChanged(FB.auth,u=>{SYN.user=u;if(u)listen();else{unlisten();stat('Local only · signed out','')}if(tab==='exp')render()});return FB}
+  const app=A.getApps().length?A.getApp():A.initializeApp(FBCFG);FB={Au,Fs,auth:Au.getAuth(app),fs:Fs.getFirestore(app)};
+  Au.onAuthStateChanged(FB.auth,u=>{SYN.user=u;if(u){localStorage.setItem(FLG,'1');listen()}else{localStorage.removeItem(FLG);unlisten();stat('Local only · signed out','')}if(tab==='exp')render()});return FB}
  catch(e){stat('Cloud unavailable · local only','off');return null}}
 const docRef=()=>FB.Fs.doc(FB.fs,'users',SYN.user.uid,'barstock','data');
 function unlisten(){if(SYN.unsub){SYN.unsub();SYN.unsub=null}}
-function applyCloud(d){try{const nd=JSON.parse(d.data);db=nd;['stock','recipes','log','hist'].forEach(k=>db[k]=db[k]||[]);fixU();LU=+d.lastUpdated||0;localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(LUK,LU);render();stat('Synced '+tm(),'ok')}catch(e){stat('Cloud data unreadable','err')}}
-function listen(){unlisten();stat('Syncing…','busy');
- SYN.unsub=FB.Fs.onSnapshot(docRef(),s=>{if(s.metadata.hasPendingWrites)return;if(!s.exists()){push();return}const d=s.data(),cl=+d.lastUpdated||0;if(cl>LU)applyCloud(d);else if(LU>cl)push();else stat('Synced '+tm(),'ok')},e=>stat('Sync error: '+(e.code||e.message),'err'))}
+const noPh=o=>{const c={...o};delete c.photo;return c};
+function applyCloud(d){try{const nd=JSON.parse(d.data),ph={};[...db.stock,...db.recipes].forEach(x=>{if(x.photo)ph[x.id]=x.photo});
+ ['stock','recipes','log','hist'].forEach(k=>nd[k]=nd[k]||[]);[...nd.stock,...nd.recipes].forEach(x=>{x.photo=ph[x.id]||''});
+ db=nd;fixU();LU=+d.lastUpdated||0;localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(LUK,LU);render();stat('Synced '+tm(),'ok')}catch(e){stat('Cloud data unreadable','err')}}
+function listen(){unlisten();stat('Syncing…','busy');const uid=SYN.user.uid,prev=localStorage.getItem(UK);let first=true;
+ SYN.unsub=FB.Fs.onSnapshot(docRef(),s=>{if(s.metadata.hasPendingWrites)return;const swap=first&&prev&&prev!==uid;first=false;localStorage.setItem(UK,uid);
+  if(!s.exists()){push();return}const d=s.data(),cl=+d.lastUpdated||0;
+  if(swap||cl>LU)applyCloud(d);else if(LU>cl)push();else stat('Synced '+tm(),'ok')},e=>stat('Sync error: '+(e.code||e.message),'err'))}
 async function push(){if(!SYN.user||!FB)return;if(!navigator.onLine){SYN.pend=true;stat('Offline · changes queued','off');return}
- const js=JSON.stringify(db);if(js.length>950000){stat('Too big for one cloud document (1 MB). Remove some photos.','err');return}
+ const js=JSON.stringify({...db,stock:db.stock.map(noPh),recipes:db.recipes.map(noPh)});if(js.length>950000){stat('Too big for one cloud document (1 MB)','err');return}
  stat('Syncing…','busy');try{if(!LU){LU=Date.now();localStorage.setItem(LUK,LU)}
   await Promise.race([FB.Fs.setDoc(docRef(),{data:js,lastUpdated:LU,app:'BarStock',appVersion:VER}),new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),15000))]);SYN.pend=false;stat('Synced '+tm(),'ok')}
  catch(e){SYN.pend=true;stat('Sync failed: '+(e.code||e.message),'err')}}
@@ -320,18 +327,15 @@ function syncSoon(){if(!SYN.user)return;clearTimeout(SYN.t);SYN.t=setTimeout(pus
 async function fbForce(){if(!FB||!SYN.user)return toast('Sign in first');if(!navigator.onLine)return toast('You are offline');stat('Syncing…','busy');
  try{const s=await FB.Fs.getDoc(docRef());if(s.exists()&&(+s.data().lastUpdated||0)>LU)applyCloud(s.data());else await push()}catch(e){stat('Sync failed: '+(e.code||e.message),'err')}}
 async function fbAuth(kind){const em=$('#fb_em').value.trim(),pw=$('#fb_pw').value;if(!em||!pw)return toast('Enter your email and password');
- const f=await fbInit();if(!f)return toast('Save a valid Firebase config and go online first');
- try{stat('Signing in…','busy');await(kind==='new'?f.Au.createUserWithEmailAndPassword(f.auth,em,pw):f.Au.signInWithEmailAndPassword(f.auth,em,pw))}catch(e){stat('Sign-in failed: '+String(e.code||e.message).replace('auth/',''),'err')}}
+ const f=await fbInit();if(!f)return toast('Go online to sign in');
+ try{stat(kind==='new'?'Creating account…':'Signing in…','busy');await(kind==='new'?f.Au.createUserWithEmailAndPassword(f.auth,em,pw):f.Au.signInWithEmailAndPassword(f.auth,em,pw))}catch(e){stat(authMsg(e),'err')}}
+async function fbReset(){const em=$('#fb_em').value.trim();if(!em)return toast('Enter your email first');const f=await fbInit();if(!f)return toast('Go online to reset your password');
+ try{await f.Au.sendPasswordResetEmail(f.auth,em);toast('Password reset email sent')}catch(e){toast(authMsg(e))}}
 async function fbOut(){if(FB)await FB.Au.signOut(FB.auth)}
-function fbSaveCfg(){const t=$('#fb_cfg').value.trim();if(!t){localStorage.removeItem(CFK);stat('Local only','');return toast('Config removed. Reload to fully disconnect.')}
- const c=parseCfg(t);if(!c)return toast('Could not read that config (needs apiKey and projectId)');localStorage.setItem(CFK,JSON.stringify(c));
- if(FB)return toast('Saved. Reload the app to use the new config.');toast('Config saved');fbInit()}
-function cloudCard(){let cf='';try{cf=JSON.stringify(JSON.parse(localStorage.getItem(CFK)),null,1)}catch(e){}
- return`<h2>Cloud Sync</h2><div class="card"><p class="mut small" style="margin:0 0 10px">Optional. BarStock always works offline from this device. Sign in to also keep a synced copy in your own Firebase project.</p><p><span class="fbs ${SYN.cls}" id="fbs" role="status">${esc(SYN.st)}</span></p>
-<label class="f" style="margin-top:12px"><span>firebaseConfig (JSON, or the object from the Firebase console)</span><textarea id="fb_cfg" class="m" rows="5" spellcheck="false" autocapitalize="off" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'>${esc(cf)}</textarea></label><button class="btn s g2" onclick="fbSaveCfg()">Save config</button>
-<div style="margin-top:14px">${SYN.user?`<p class="mut small">Signed in as ${esc(SYN.user.email)}</p><div class="btns"><button class="btn" onclick="fbForce()">Force sync now</button><button class="btn g2" onclick="fbOut()">Sign out</button></div>`:`${fld('fb_em','Email','','email','autocomplete="email"')}${fld('fb_pw','Password','','password','autocomplete="current-password"')}<div class="btns"><button class="btn" onclick="fbAuth('in')">Sign in</button><button class="btn g2" onclick="fbAuth('new')">Create account</button></div>`}</div></div>`}
-addEventListener('online',()=>{if(!localStorage.getItem(CFK))return;if(FB&&SYN.user){listen();if(SYN.pend)push()}else fbInit()});
-addEventListener('offline',()=>{if(localStorage.getItem(CFK))stat('Offline · local only','off')});
+function cloudCard(){return`<h2>Cloud Sync</h2><div class="card"><p class="mut small" style="margin:0 0 10px">Optional. BarStock always works offline from this device. Sign in to keep a synced copy of your stock, recipes and log across devices. Photos stay on the device they were taken on.</p><p><span class="fbs ${SYN.cls}" id="fbs" role="status">${esc(SYN.st)}</span></p>
+<div style="margin-top:14px">${SYN.user?`<p class="mut small">Signed in as ${esc(SYN.user.email)}</p><div class="btns"><button class="btn" onclick="fbForce()">Sync now</button><button class="btn g2" onclick="fbOut()">Sign out</button></div>`:`${fld('fb_em','Email','','email','autocomplete="email"')}${fld('fb_pw','Password','','password','autocomplete="current-password"')}<div class="btns"><button class="btn" onclick="fbAuth('in')">Sign in</button><button class="btn g2" onclick="fbAuth('new')">Create account</button></div><button class="lnk" onclick="fbReset()">Forgot password? Email me a reset link</button>`}</div></div>`}
+addEventListener('online',()=>{if(FB&&SYN.user){listen();if(SYN.pend)push()}else if(localStorage.getItem(FLG))fbInit()});
+addEventListener('offline',()=>{if(SYN.user||localStorage.getItem(FLG))stat('Offline · local only','off')});
 
 /* ---------- shell ---------- */
 const VIEW={stock:vStock,rec:vRec,make:vMake,log:vLog,exp:vExp},LIST={stock:stockList,rec:recList,log:logList};
@@ -339,6 +343,6 @@ const upd=()=>{$('#list').innerHTML=LIST[tab]()};
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('#dl').innerHTML=db.stock.map(i=>`<option value="${esc(i.name)}">`).join('');$('#sl').innerHTML=styleList('spirit').map(x=>`<option value="${esc(x)}">`).join('');$('#wl').innerHTML=styleList('wine').map(x=>`<option value="${esc(x)}">`).join('');$('#ql').innerHTML=styleList('liqueur').map(x=>`<option value="${esc(x)}">`).join('');$('#sub').innerHTML=SUB[tab];$('#bl').innerHTML=beerStyles().map(x=>`<option value="${esc(x)}">`).join('');$('#main').innerHTML=VIEW[tab]()}
 function go(t){tab=t;render();scrollTo(0,0)}
 render();
-if(localStorage.getItem(CFK))fbInit();
+if(localStorage.getItem(FLG))fbInit();
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
