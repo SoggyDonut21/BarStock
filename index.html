@@ -105,10 +105,15 @@ nav::before{content:"";position:absolute;left:50%;top:-10px;width:130px;height:8
 nav button{font:700 11px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;gap:5px;padding:10px 2px 8px;border-top:0}
 nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{background:linear-gradient(#3a3014,#181408);box-shadow:inset 0 0 0 1px #8a6f3a,inset 0 3px 8px #000;color:#f0cd7a}
-@media(prefers-reduced-motion:reduce){.sw i{transition:none}}
+.seg{display:flex;margin:0 0 14px;border:1px solid var(--brass);border-radius:4px;overflow:hidden}.seg button{flex:1;background:#0a1316;color:var(--mut);border:0;padding:11px;font:700 13px var(--cond);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}.seg button+button{border-left:1px solid var(--brass)}.seg button.on{background:linear-gradient(#f2d17f,#c39333 48%,#8f6a1e);color:#1a1405}
+button.stat{color:var(--tx);cursor:pointer}.gh{font:700 14px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:#d9b45e;margin:14px 0 6px}
+.row2{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#0a1316;color:var(--tx);border:1px solid #2b3a3f;border-left:3px solid var(--brass);border-radius:3px;padding:11px 12px;margin-bottom:6px;font:inherit;cursor:pointer}.row2 b{color:var(--gold)}.row2 small{font-size:13px}
+.addsty{background:none;border-style:dashed;color:var(--mut);cursor:pointer}
+.fbs{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--cond);letter-spacing:.06em;text-transform:uppercase}.fbs::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}.fbs.ok::before{background:var(--ok);box-shadow:0 0 8px var(--ok)}.fbs.busy::before{background:var(--gold);animation:pl 1s infinite}.fbs.err::before{background:var(--no)}@keyframes pl{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.sw i{transition:none}.fbs.busy::before{animation:none}}
 </style></head><body>
 <header><i class="deco l"></i><i class="deco r"></i><div class="plate"><i></i><h1>BARSTOCK</h1><i></i></div><small id="sub"></small></header>
-<main id="main"></main><datalist id="dl"></datalist><datalist id="sl"></datalist><datalist id="bl"></datalist><datalist id="wl"></datalist>
+<main id="main"></main><datalist id="dl"></datalist><datalist id="sl"></datalist><datalist id="bl"></datalist><datalist id="wl"></datalist><datalist id="ql"></datalist>
 <nav>
 <button data-t="stock" onclick="go('stock')"><svg viewBox="0 0 24 24"><path d="M6 3h3v4l1.5 2.5V21h-6V9.5L6 7zM15 8h3v2.5l1.5 2.5v8h-6v-8l1.5-2.5z"/></svg>Stock</button>
 <button data-t="rec" onclick="go('rec')"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Recipes</button>
@@ -131,13 +136,14 @@ const norm=s=>String(s||'').toLowerCase().trim();
 const fdt=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const empty=t=>`<p class="empty">${t}</p>`,stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-let SV={},db,tab='stock',F={s:'',sc:'',r:'',lq:'',lt:'',ls:'',lr:'',ss:'A to Z',rs:'A to Z'},tmp='',editing=null,tmpR=3;
+let SV={},db,tab='stock',F={s:'',sc:'',r:'',lq:'',lt:'',ls:'',lr:'',ss:'A to Z',rs:'A to Z',sv:'in'},tmp='',editing=null,tmpR=3;
+const LUK='barstock_lu',CFK='barstock_fbcfg';let LU=+localStorage.getItem(LUK)||0,SYN={st:'Local only',cls:'',user:null,unsub:null,t:0,pend:false},FB=null;
 
 const SORTS=['A to Z','Z to A','Cost High to Low','Cost Low to High','Rating High to Low','Rating Low to High','Recently Added'];
 const ratOf=x=>x.rating>0?+x.rating:null,sortOpts=cur=>SORTS.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('');
 function sortBy(L,m,nm,co,ra){const A=[...L],ix=new Map(A.map((x,k)=>[x,k])),N=(f,d)=>(a,b)=>{const x=f(a),y=f(b);return x==null||y==null?(x==null)-(y==null):d*(x-y)||nm(a).localeCompare(nm(b))};
  return A.sort({'A to Z':(a,b)=>nm(a).localeCompare(nm(b)),'Z to A':(a,b)=>nm(b).localeCompare(nm(a)),'Cost High to Low':N(co,-1),'Cost Low to High':N(co,1),'Rating High to Low':N(ra,-1),'Rating Low to High':N(ra,1),'Recently Added':(a,b)=>ix.get(b)-ix.get(a)}[m])}
-const WINES=['Dessert','Fortified','Red','Rosé','Sparkling','White'],BASE={beer:[],spirit:SPIRITS,wine:WINES},TYP={beer:'Beer',spirit:'Spirit',wine:'Wine'},LISTID={Beer:'bl',Cider:'bl',Spirit:'sl',Wine:'wl'},STY_ST=['Beer','Spirit','Wine','Liquer'];
+const WINES=['Dessert','Fortified','Red','Rosé','Sparkling','White'],BASE={beer:[],spirit:SPIRITS,wine:WINES,liqueur:['Amaro','Coffee Liqueur','Cream Liqueur','Triple Sec','Vermouth']},TYP={beer:'Beer',spirit:'Spirit',wine:'Wine',liqueur:'Liqueur'},LISTID={Beer:'bl',Cider:'bl',Spirit:'sl',Wine:'wl',Liqueur:'ql'},STY_ST=['Beer','Spirit','Wine','Liqueur'];
 const SUB={stock:'My Stock · Beer, Wine &amp; Spirits',rec:'Recipe Book',make:'What Can I Make?',log:'Tasting Log',exp:'Data &amp; Export'};
 function styleList(k){const seen=new Set(BASE[k].map(norm)),o=[],T=TYP[k];[...db.stock.filter(i=>i.cat===T).map(i=>i.style),...db.log.filter(e=>e.type===T).map(e=>e.style)].forEach(x=>{x=(x||'').trim();if(x&&!seen.has(norm(x))){seen.add(norm(x));o.push(x)}});return[...BASE[k],...o.sort((a,b)=>a.localeCompare(b))]}
 const beerStyles=()=>styleList('beer');
@@ -147,7 +153,7 @@ const ddLabel=()=>{const v=F.ls;return !v?'All Styles':v[0]==='@'?'All '+v[1].to
 function ddHTML(){return`<div class="dd" id="dd" onclick="ddClick(event)"><button type="button" class="ddb" data-a="t" aria-expanded="${DD.open}"><span>${esc(ddLabel())}</span><i>▾</i></button><div class="ddp" ${DD.open?'':'hidden'}><button type="button" class="ddi ${F.ls?'':'on'}" data-a="s" data-v="">All Styles</button>${['beer','spirit','wine'].map(k=>`<div class="ddg"><button type="button" class="ddh ${F.ls==='@'+k?'on':''}" data-a="g" data-v="${k}" aria-expanded="${DD.g===k}"><span>All ${k[0].toUpperCase()+k.slice(1)} Styles</span><i>${DD.g===k?'▾':'▸'}</i></button><div class="ddsub" ${DD.g===k?'':'hidden'}>${styleList(k).map(x=>`<button type="button" class="ddi ${F.ls&&norm(F.ls)===norm(x)?'on':''}" data-a="s" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`).join('')}</div></div>`}
 function ddClick(e){const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v;if(a==='t')DD.open=!DD.open;else if(a==='g'){F.ls='@'+v;DD.g=DD.g===v?'':v}else{F.ls=v;DD.open=false}$('#dd').outerHTML=ddHTML();upd()}
 /* ---------- storage & seed ---------- *//* ---------- storage & seed ---------- */
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast('Storage full. Remove some photos or export a backup.');return false}}
+function save(q){try{localStorage.setItem(KEY,JSON.stringify(db));if(!q){LU=Date.now();localStorage.setItem(LUK,LU);syncSoon()}return true}catch(e){toast('Storage full. Remove some photos or export a backup.');return false}}
 function commit(){save();render()}
 function hist(i,action){db.hist.unshift({t:Date.now(),item:i.name,action,cost:i.cost,cat:i.cat,abv:i.abv,ibu:i.ibu,style:i.style,size:i.size})}
 function seed(){
@@ -170,7 +176,7 @@ function seed(){
   {id:uid(),name:'Penicillin',type:'Cocktail',brand:'',style:'',abv:22,ibu:'',price:15,rating:5,notes:'Smoky, ginger heat, honey.',date:today(),place:'Date night'});
 }
 try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!db||!db.stock){seed();save()}
+if(!db||!db.stock){seed();save(true)}
 const fixU=()=>db.recipes.forEach(r=>(r.ing||[]).forEach(g=>{if(g.u==='ml')g.u='mL'}));
 ['stock','recipes','log','hist'].forEach(k=>db[k]=db[k]||[]);fixU();
 
@@ -201,13 +207,19 @@ const photoField=()=>`<div class="ph"><div id="pv">${tmp?`<img src="${tmp}" alt=
 const formBtns=fn=>`<div class="row"><button class="btn" onclick="${fn}()">Save</button><button class="btn g2" onclick="closeSheet()">Cancel</button></div>`;
 
 /* ---------- STOCK ---------- */
-const stockCard=i=>`<article class="card ${i.inStock?'':'out'}"><div class="top">${thumb(i.photo,esc(i.cat[0]))}<div class="mid"><h3>${esc(i.name)}</h3><p class="mut">${esc(i.brand)}</p><span class="tag">${esc(i.cat)}${i.style ? ` · ${esc(i.style)}` : ''}</span></span></div></div>
+const stockCard=i=>`<article class="card ${i.inStock?'':'out'}"><div class="top">${thumb(i.photo,esc(i.cat[0]))}<div class="mid"><h3>${esc(i.name)}</h3><p class="mut">${esc(i.brand)}</p><span class="tag">${esc(i.cat)}${i.style?` · ${esc(i.style)}`:''}</span>${!i.style&&STY_ST.includes(i.cat)?`<button class="tag addsty" onclick="stockForm('${i.id}')">+ Add style</button>`:''}</div></div>
 <div class="rowg">${gauge(num(i.abv),60,'ABV')}${i.cat==='Beer'?gauge(num(i.ibu),120,'IBU'):''}<div class="m cs"><b>${money(i.cost)}</b><br><span class="mut">${esc(i.size)}</span></div></div>
 <div class="rate" role="group" aria-label="Your rating (tap the same star again to clear)">${[1,2,3,4,5].map(n=>`<button class="${n<=(i.rating||0)?'on':''}" aria-label="Rate ${n} of 5" onclick="rate('${i.id}',${n})">★</button>`).join('')}</div>
 <div class="acts"><button class="sw ${i.inStock?'on':''}" role="switch" aria-checked="${i.inStock}" aria-label="In stock" onclick="toggle('${i.id}')"><i></i></button><span class="sl">${i.inStock?'In Stock':'Out of Stock'}</span><span class="sp"></span><button class="btn s" onclick="stockForm('${i.id}')">Edit</button><button class="btn s g2" onclick="delStock('${i.id}')">Delete</button></div></article>`;
-function stockList(){const q=norm(F.s),L=db.stock.filter(i=>(!F.sc||i.cat===F.sc)&&(!q||norm(i.name+' '+i.brand+' '+i.style).includes(q)));const S=sortBy(L,F.ss,i=>norm(i.name),i=>num(i.cost),ratOf);return S.length?`<div class="grid">${S.map(stockCard).join('')}</div>`:empty('No items match. Add a bottle to start your inventory.')}
-const stats=()=>{const A=db.stock.filter(i=>i.inStock),v=A.reduce((t,i)=>t+(num(i.cost)||0),0),n=new Set(A.map(i=>norm(i.style)).filter(Boolean)).size;return`<div class="stats"><div class="stat"><span>In Stock</span><b>${A.length}</b></div><div class="stat"><span>Value</span><b>${money(v)}</b></div><div class="stat"><span>Sub-Styles</span><b>${n}</b></div></div>`};
-function vStock(){return`<div class="bar"><input type="search" placeholder="Search stock" value="${esc(F.s)}" oninput="F.s=this.value;upd()"><select onchange="F.sc=this.value;upd()"><option value="">All Categories</option>${CATS.map(c=>`<option ${c===F.sc?'selected':''}>${c}</option>`).join('')}</select><select aria-label="Sort stock" onchange="F.ss=this.value;upd()">${sortOpts(F.ss)}</select><button class="btn" onclick="stockForm()">+ Add item</button></div>${stats()}<div id="list">${stockList()}</div>
+function stockList(){const q=norm(F.s),L=db.stock.filter(i=>i.inStock===(F.sv==='in')&&(!F.sc||i.cat===F.sc)&&(!q||norm(i.name+' '+i.brand+' '+i.style).includes(q)));const S=sortBy(L,F.ss,i=>norm(i.name),i=>num(i.cost),ratOf);return S.length?`<div class="grid">${S.map(stockCard).join('')}</div>`:empty(F.sv==='in'?'Nothing in stock matches. Add a bottle or switch to Out of Stock.':'No out-of-stock items match.')}
+let SG={};
+function stylesSheet(){SG={};db.stock.filter(i=>i.inStock&&STY_ST.includes(i.cat)&&norm(i.style)).forEach(i=>{const k=i.cat+'|'+norm(i.style);(SG[k]=SG[k]||{cat:i.cat,style:i.style.trim(),items:[]}).items.push(i)});
+ const L=Object.entries(SG).sort((a,b)=>a[1].cat.localeCompare(b[1].cat)||a[1].style.localeCompare(b[1].style));
+ const h=L.length?[...STY_ST].sort().map(c=>{const g=L.filter(([k,v])=>v.cat===c);return g.length?`<h3 class="gh">${c}</h3>${g.map(([k,v])=>`<button class="row2" data-k="${esc(k)}" onclick="styItems(this.dataset.k)"><span>${esc(v.style)}</span><b class="m">${v.items.length}</b></button>`).join('')}`:''}).join(''):empty('No sub-styles in stock yet. Add a style to your Beer, Spirit, Wine or Liqueur items.');
+ openSheet(`<h2>Sub-Styles on hand</h2>${h}<div class="row"><button class="btn g2" onclick="closeSheet()">Close</button></div>`)}
+function styItems(k){const g=SG[k];if(!g)return;openSheet(`<h2>${esc(g.style)}</h2><p class="mut small" style="margin:0 0 10px">${g.cat}: ${g.items.length} in stock</p>${g.items.map(i=>`<button class="row2" onclick="stockForm('${i.id}')"><span>${esc(i.name)} <small class="mut">${esc(i.brand)}</small></span><b class="m">${money(i.cost)}</b></button>`).join('')}<div class="row"><button class="btn" onclick="stylesSheet()">Back</button><button class="btn g2" onclick="closeSheet()">Close</button></div>`)}
+const stats=()=>{const A=db.stock.filter(i=>i.inStock),v=A.reduce((t,i)=>t+(num(i.cost)||0),0),n=new Set(A.filter(i=>STY_ST.includes(i.cat)&&norm(i.style)).map(i=>i.cat+'|'+norm(i.style))).size;return`<div class="stats"><div class="stat"><span>In Stock</span><b>${A.length}</b></div><div class="stat"><span>Value</span><b>${money(v)}</b></div><button class="stat" onclick="stylesSheet()"><span>Sub-Styles ›</span><b>${n}</b></button></div>`};
+function vStock(){return`<div class="bar"><input type="search" placeholder="Search stock" value="${esc(F.s)}" oninput="F.s=this.value;upd()"><select onchange="F.sc=this.value;upd()"><option value="">All Categories</option>${CATS.map(c=>`<option ${c===F.sc?'selected':''}>${c}</option>`).join('')}</select><select aria-label="Sort stock" onchange="F.ss=this.value;upd()">${sortOpts(F.ss)}</select><button class="btn" onclick="stockForm()">+ Add item</button></div>${stats()}<div class="seg" role="group" aria-label="Stock filter"><button class="${F.sv==='in'?'on':''}" onclick="F.sv='in';render()">In Stock</button><button class="${F.sv==='out'?'on':''}" onclick="F.sv='out';render()">Out of Stock</button></div><div id="list">${stockList()}</div>
 <h2>Stock history</h2><div class="card"><ul class="hl">${db.hist.slice(0,30).map(h=>`<li><span class="m mut">${fdt(h.t)}</span><br>${esc(h.item)}: ${h.action} <span class="m">${money(h.cost)}</span></li>`).join('')||'<li class="mut">No history yet.</li>'}</ul></div>`}
 const stLabel=c=>c==='Spirit'?'Spirit type (e.g. Bourbon, Gin)':c==='Liqueur'?'Liqueur style (e.g. Amaro, Triple Sec, Vermouth)':c==='Wine'?'Wine style (e.g. Pinot Noir, Red)':'Beer style (e.g. West Coast IPA)';
 function stChg(){const v=$('#f_cat').value;$('#fsty').hidden=!STY_ST.includes(v);$('#fibu').hidden=v!=='Beer';$('#fsl').textContent=stLabel(v);$('#f_style').setAttribute('list',LISTID[v]||'bl')}
@@ -272,7 +284,7 @@ const used=()=>{let n=0;for(let i=0;i<localStorage.length;i++){const k=localStor
 function vExp(){const u=used(),p=Math.min(u/5e6*100,100);return`<h2>Storage</h2><div class="card"><div class="meter ${p>80?'w':''}"><i style="width:${p}%"></i></div><p class="m">${(u/1024).toFixed(0)} KB of about 5,000 KB (${p.toFixed(1)}%)</p><p class="mut small">Approximate. Photos take most of the space.</p></div>
 <h2>Backup</h2><div class="card btns"><button class="btn" onclick="expJSON()">Export full backup (JSON)</button><label class="btn g2">Import backup (JSON)<input type="file" accept="application/json,.json" hidden onchange="imp(this)"></label></div>
 <h2>Spreadsheets</h2><div class="card btns"><button class="btn g2" onclick="expRec()">Export recipes (CSV)</button><button class="btn g2" onclick="expLog()">Export tasting log (CSV)</button><button class="btn g2" onclick="expStock()">Export stock &amp; history (CSV)</button></div>
-<h2>Reset</h2><div class="card"><button class="btn s g2" onclick="if(confirm('Erase everything and restore the sample data?')){seed();commit()}">Reset to sample data</button></div>`}
+${cloudCard()}<h2>Reset</h2><div class="card" style="text-align:center"><button class="btn s g2" onclick="if(confirm('Erase everything and restore the sample data?')){seed();commit()}">Reset to sample data</button></div>`}
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 const csv=rows=>'\ufeff'+rows.map(r=>r.map(c=>{c=String(c??'');return /[",\r\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
 const r2=v=>v==null?'':(+v).toFixed(2),r1=v=>v==null?'':(+v).toFixed(1);
@@ -283,11 +295,50 @@ function expRec(){dl(`barstock-recipes-${stamp()}.csv`,csv([['Name','Category','
 function expLog(){dl(`barstock-tasting-log-${stamp()}.csv`,csv([['Date','Name','Type','Brewery/Brand','Beer Style','ABV %','IBU','Price Paid $','Rating','Location/Occasion','Notes'],...db.log.map(e=>[e.date,e.name,e.type,e.brand,e.style,e.abv,e.ibu,e.price,e.rating,e.place,e.notes])]),'text/csv')}
 function expStock(){dl(`barstock-stock-${stamp()}.csv`,csv([['Section','Date','Item','Brand','Category','Status/Action','ABV %','IBU','Beer Style','Size','Cost $','Rating'],...db.stock.map(i=>['Stock','',i.name,i.brand,i.cat,i.inStock?'In Stock':'Out of Stock',i.abv,i.ibu,i.style,i.size,i.cost,i.rating||'']),...db.hist.map(h=>['History',new Date(h.t).toISOString(),h.item,'',h.cat,h.action,h.abv,h.ibu,h.style,h.size,h.cost,''])]),'text/csv')}
 
+/* ---------- optional cloud sync (Firebase) ---------- */
+const FBU='https://www.gstatic.com/firebasejs/10.12.2/',tm=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+let FBP=null;
+function stat(t,c){SYN.st=t;SYN.cls=c||'';const e=$('#fbs');if(e){e.textContent=t;e.className='fbs '+SYN.cls}}
+function parseCfg(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;let x=t.slice(a,b+1),c=null;try{c=JSON.parse(x)}catch(e){try{c=JSON.parse(x.replace(/\/\/.*$/gm,'').replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g,'$1"$2":').replace(/'/g,'"').replace(/,\s*}/g,'}'))}catch(e2){}}return c&&c.apiKey&&c.projectId?c:null}
+const fbInit=()=>FBP||(FBP=fbLoad().then(f=>{if(!f)FBP=null;return f}));
+async function fbLoad(){const raw=localStorage.getItem(CFK);if(!raw)return null;if(!navigator.onLine){stat('Offline · local only','off');return null}
+ try{stat('Connecting…','busy');const [A,Au,Fs]=await Promise.all([import(FBU+'firebase-app.js'),import(FBU+'firebase-auth.js'),import(FBU+'firebase-firestore.js')]);
+  const app=A.getApps().length?A.getApp():A.initializeApp(JSON.parse(raw));FB={Au,Fs,auth:Au.getAuth(app),fs:Fs.getFirestore(app)};
+  Au.onAuthStateChanged(FB.auth,u=>{SYN.user=u;if(u)listen();else{unlisten();stat('Local only · signed out','')}if(tab==='exp')render()});return FB}
+ catch(e){stat('Cloud unavailable · local only','off');return null}}
+const docRef=()=>FB.Fs.doc(FB.fs,'users',SYN.user.uid,'barstock','data');
+function unlisten(){if(SYN.unsub){SYN.unsub();SYN.unsub=null}}
+function applyCloud(d){try{const nd=JSON.parse(d.data);db=nd;['stock','recipes','log','hist'].forEach(k=>db[k]=db[k]||[]);fixU();LU=+d.lastUpdated||0;localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(LUK,LU);render();stat('Synced '+tm(),'ok')}catch(e){stat('Cloud data unreadable','err')}}
+function listen(){unlisten();stat('Syncing…','busy');
+ SYN.unsub=FB.Fs.onSnapshot(docRef(),s=>{if(s.metadata.hasPendingWrites)return;if(!s.exists()){push();return}const d=s.data(),cl=+d.lastUpdated||0;if(cl>LU)applyCloud(d);else if(LU>cl)push();else stat('Synced '+tm(),'ok')},e=>stat('Sync error: '+(e.code||e.message),'err'))}
+async function push(){if(!SYN.user||!FB)return;if(!navigator.onLine){SYN.pend=true;stat('Offline · changes queued','off');return}
+ const js=JSON.stringify(db);if(js.length>950000){stat('Too big for one cloud document (1 MB). Remove some photos.','err');return}
+ stat('Syncing…','busy');try{if(!LU){LU=Date.now();localStorage.setItem(LUK,LU)}
+  await Promise.race([FB.Fs.setDoc(docRef(),{data:js,lastUpdated:LU,app:'BarStock',appVersion:VER}),new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),15000))]);SYN.pend=false;stat('Synced '+tm(),'ok')}
+ catch(e){SYN.pend=true;stat('Sync failed: '+(e.code||e.message),'err')}}
+function syncSoon(){if(!SYN.user)return;clearTimeout(SYN.t);SYN.t=setTimeout(push,1200)}
+async function fbForce(){if(!FB||!SYN.user)return toast('Sign in first');if(!navigator.onLine)return toast('You are offline');stat('Syncing…','busy');
+ try{const s=await FB.Fs.getDoc(docRef());if(s.exists()&&(+s.data().lastUpdated||0)>LU)applyCloud(s.data());else await push()}catch(e){stat('Sync failed: '+(e.code||e.message),'err')}}
+async function fbAuth(kind){const em=$('#fb_em').value.trim(),pw=$('#fb_pw').value;if(!em||!pw)return toast('Enter your email and password');
+ const f=await fbInit();if(!f)return toast('Save a valid Firebase config and go online first');
+ try{stat('Signing in…','busy');await(kind==='new'?f.Au.createUserWithEmailAndPassword(f.auth,em,pw):f.Au.signInWithEmailAndPassword(f.auth,em,pw))}catch(e){stat('Sign-in failed: '+String(e.code||e.message).replace('auth/',''),'err')}}
+async function fbOut(){if(FB)await FB.Au.signOut(FB.auth)}
+function fbSaveCfg(){const t=$('#fb_cfg').value.trim();if(!t){localStorage.removeItem(CFK);stat('Local only','');return toast('Config removed. Reload to fully disconnect.')}
+ const c=parseCfg(t);if(!c)return toast('Could not read that config (needs apiKey and projectId)');localStorage.setItem(CFK,JSON.stringify(c));
+ if(FB)return toast('Saved. Reload the app to use the new config.');toast('Config saved');fbInit()}
+function cloudCard(){let cf='';try{cf=JSON.stringify(JSON.parse(localStorage.getItem(CFK)),null,1)}catch(e){}
+ return`<h2>Cloud Sync</h2><div class="card"><p class="mut small" style="margin:0 0 10px">Optional. BarStock always works offline from this device. Sign in to also keep a synced copy in your own Firebase project.</p><p><span class="fbs ${SYN.cls}" id="fbs" role="status">${esc(SYN.st)}</span></p>
+<label class="f" style="margin-top:12px"><span>firebaseConfig (JSON, or the object from the Firebase console)</span><textarea id="fb_cfg" class="m" rows="5" spellcheck="false" autocapitalize="off" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'>${esc(cf)}</textarea></label><button class="btn s g2" onclick="fbSaveCfg()">Save config</button>
+<div style="margin-top:14px">${SYN.user?`<p class="mut small">Signed in as ${esc(SYN.user.email)}</p><div class="btns"><button class="btn" onclick="fbForce()">Force sync now</button><button class="btn g2" onclick="fbOut()">Sign out</button></div>`:`${fld('fb_em','Email','','email','autocomplete="email"')}${fld('fb_pw','Password','','password','autocomplete="current-password"')}<div class="btns"><button class="btn" onclick="fbAuth('in')">Sign in</button><button class="btn g2" onclick="fbAuth('new')">Create account</button></div>`}</div></div>`}
+addEventListener('online',()=>{if(!localStorage.getItem(CFK))return;if(FB&&SYN.user){listen();if(SYN.pend)push()}else fbInit()});
+addEventListener('offline',()=>{if(localStorage.getItem(CFK))stat('Offline · local only','off')});
+
 /* ---------- shell ---------- */
 const VIEW={stock:vStock,rec:vRec,make:vMake,log:vLog,exp:vExp},LIST={stock:stockList,rec:recList,log:logList};
 const upd=()=>{$('#list').innerHTML=LIST[tab]()};
-function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('#dl').innerHTML=db.stock.map(i=>`<option value="${esc(i.name)}">`).join('');$('#sl').innerHTML=styleList('spirit').map(x=>`<option value="${esc(x)}">`).join('');$('#wl').innerHTML=styleList('wine').map(x=>`<option value="${esc(x)}">`).join('');$('#sub').innerHTML=SUB[tab];$('#bl').innerHTML=beerStyles().map(x=>`<option value="${esc(x)}">`).join('');$('#main').innerHTML=VIEW[tab]()}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('#dl').innerHTML=db.stock.map(i=>`<option value="${esc(i.name)}">`).join('');$('#sl').innerHTML=styleList('spirit').map(x=>`<option value="${esc(x)}">`).join('');$('#wl').innerHTML=styleList('wine').map(x=>`<option value="${esc(x)}">`).join('');$('#ql').innerHTML=styleList('liqueur').map(x=>`<option value="${esc(x)}">`).join('');$('#sub').innerHTML=SUB[tab];$('#bl').innerHTML=beerStyles().map(x=>`<option value="${esc(x)}">`).join('');$('#main').innerHTML=VIEW[tab]()}
 function go(t){tab=t;render();scrollTo(0,0)}
 render();
+if(localStorage.getItem(CFK))fbInit();
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
