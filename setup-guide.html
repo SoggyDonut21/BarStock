@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>BarStock — Getting Started &amp; API Key Setup</title>
+  <meta name="theme-color" content="#0E171A" />
+  <style>
+    :root {
+      --bg: #081a1d;
+      --card: #0e2b2f;
+      --brass: #B88A3E;
+      --gold: #EBC87F;
+      --tx: #F4EAD0;
+      --mut: #A6BDBC;
+      --ok: #6fcf9f;
+      --no: #d9644a;
+      --l: linear-gradient(#D6A95C, #D6A95C);
+      --cond: "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", "Avenir Next Condensed", Futura, "Trebuchet MS", sans-serif;
+      --bras: linear-gradient(135deg, #F3D28B 0%, #C79A4B 24%, #B88A3E 42%, #6B4C1D 58%, #A5772F 78%, #E7C27A 100%);
+      --rv: radial-gradient(circle at 35% 30%, #FFF1C7 0 .8px, #E2B866 1.6px, #B88A3E 2.8px, #5a3d14 3.8px, transparent 4.3px);
+      --cl: linear-gradient(#D6A95C, #D6A95C);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    html {
+      background: #071a1d;
+    }
+
+    body {
+      color: var(--tx);
+      font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: 0 0 calc(64px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+      background: transparent;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(140% 110% at 50% 38%, transparent 55%, #2a140c88 86%, #1d0e08cc 100%),
+        linear-gradient(135deg, transparent 49.8%, #C79A4B1a 50%, transparent 50.25%),
+        linear-gradient(45deg, transparent 49.8%, #C79A4B12 50%, transparent 50.25%),
+        radial-gradient(70% 38% at 50% 10%, #16494e 0%, transparent 72%),
+        linear-gradient(180deg, #0d2f33 0%, #0a2428 45%, #081b1e 100%);
+      box-shadow:
+        inset 0 0 0 1px #B88A3E,
+        inset 0 0 0 3px #2a140c,
+        inset 0 0 60px #000a;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--cond);
+      letter-spacing: .14em;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    header {
+      text-align: center;
+      padding: calc(14px + env(safe-area-inset-top)) 12px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::after {
+      display: block;
+      content: "";
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 2px;
+      height: 5px;
+      opacity: .75;
+      pointer-events: none;
+      background:
+        linear-gradient(135deg, #B88A3E 25%, transparent 25%) -4px 0/8px 8px,
+        linear-gradient(225deg, #B88A3E 25%, transparent 25%) -4px 0/8px 8px;
+    }
+
+    .deco {
+      position: absolute;
+      top: calc(8px + env(safe-area-inset-top));
+      width: 92px;
+      height: 54px;
+      background:
+        var(--l) 0 0/100% 2px,
+        var(--l) 0 0/2px 100%,
+        var(--l) 8px 8px/72% 1.5px,
+        var(--l) 8px 8px/1.5px 70%,
+        var(--l) 16px 16px/44% 1px;
+      background-repeat: no-repeat;
+    }
+
+    .deco.l {
+      left: 20px;
+    }
+
+    .deco.r {
+      right: 20px;
+      transform: scaleX(-1);
+    }
+
+    .plate {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 6px 22px;
+      border: 4px solid transparent;
+      border-radius: 4px;
+      background:
+        linear-gradient(115deg, #ffffff14 0%, transparent 30%) padding-box,
+        linear-gradient(#123a3e, #0b2a2d) padding-box,
+        var(--bras) border-box;
+      box-shadow:
+        inset 0 0 0 1px #071a1d,
+        inset 0 0 0 2px #B88A3E77,
+        0 6px 14px #000a;
+      position: relative;
+    }
+
+    .plate i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--rv) center/10px 10px no-repeat, #0000;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 900;
+      font-size: 30px;
+      letter-spacing: .1em;
+      text-transform: none;
+      background: linear-gradient(#FFF4D2, #F3D28B 55%, #D8AE62);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 1px 0 #3a2508) drop-shadow(0 2px 2px #0008);
+    }
+
+    .subtitle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+      margin: 12px auto 0;
+      max-width: 640px;
+      font: 700 14px var(--cond);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #F0D79A;
+    }
+
+    .subtitle::before,
+    .subtitle::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--brass));
+    }
+
+    .subtitle::after {
+      transform: scaleX(-1);
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 14px;
+    }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font: 700 17px var(--cond);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #F6E7C1;
+      margin: 22px 0 10px;
+    }
+
+    h2::before,
+    h2::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--brass));
+    }
+
+    h2::before {
+      transform: scaleX(-1);
+    }
+
+    .card {
+      position: relative;
+      border: 2px solid transparent;
+      background:
+        linear-gradient(115deg, #ffffff14 0%, #ffffff08 22%, transparent 23%) padding-box,
+        linear-gradient(115deg, transparent 50%, #ffffff07 56%, transparent 62%) padding-box,
+        linear-gradient(160deg, #10393d 0%, #0c2c30 55%, #0a2427 100%) padding-box,
+        var(--bras) border-box;
+      box-shadow:
+        inset 0 0 0 2px #071a1d,
+        inset 0 0 0 3px #B88A3Eaa,
+        inset 0 0 0 4px #071a1d,
+        0 10px 22px #000a,
+        0 0 0 1px #2a1a08;
+      padding: 20px 18px;
+      isolation: isolate;
+      margin-bottom: 16px;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      pointer-events: none;
+      background-repeat: no-repeat;
+      background:
+        var(--cl) 0 0/22px 1px no-repeat,
+        var(--cl) 0 0/1px 22px no-repeat,
+        var(--cl) 6px 6px/12px 1px no-repeat,
+        var(--cl) 6px 6px/1px 12px no-repeat,
+        var(--cl) 100% 0/22px 1px no-repeat,
+        var(--cl) 100% 0/1px 22px no-repeat,
+        var(--cl) right 6px top 6px/12px 1px no-repeat,
+        var(--cl) right 6px top 6px/1px 12px no-repeat,
+        var(--cl) 0 100%/22px 1px no-repeat,
+        var(--cl) 0 100%/1px 22px no-repeat,
+        var(--cl) left 6px bottom 6px/12px 1px no-repeat,
+        var(--cl) left 6px bottom 6px/1px 12px no-repeat,
+        var(--cl) 100% 100%/22px 1px no-repeat,
+        var(--cl) 100% 100%/1px 22px no-repeat,
+        var(--cl) right 6px bottom 6px/12px 1px no-repeat,
+        var(--cl) right 6px bottom 6px/1px 12px no-repeat,
+        var(--rv) 0 0/9px 9px no-repeat,
+        var(--rv) 100% 0/9px 9px no-repeat,
+        var(--rv) 0 100%/9px 9px no-repeat,
+        var(--rv) 100% 100%/9px 9px no-repeat;
+      z-index: -1;
+    }
+
+    .intro p {
+      font-size: 15px;
+      color: var(--tx);
+    }
+
+    .intro strong,
+    li strong {
+      color: #F8EDD0;
+    }
+
+    .lead {
+      margin-bottom: 10px;
+      font-size: 15px;
+      color: var(--mut);
+    }
+
+    ol, ul {
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    a {
+      color: var(--gold);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    a:hover {
+      color: #FFF4D2;
+    }
+
+    a:focus-visible,
+    .btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      background: #071b1e;
+      border: 1px solid #9a7434;
+      color: #F3DDA3;
+      padding: 1px 6px;
+      border-radius: 2px;
+      font-size: .88em;
+      box-shadow: inset 0 1px 3px #000b;
+    }
+
+    .note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #0b2629;
+      border: 1px solid #1f4a4e;
+      border-left: 3px solid var(--brass);
+      border-radius: 2px;
+      font-size: 14px;
+      color: var(--mut);
+    }
+
+    .note strong {
+      color: #F0D79A;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 22px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: linear-gradient(#F6D894 0%, #E2B866 40%, #C79A4B 52%, #B88A3E 53%, #C99D4C 100%);
+      box-shadow:
+        inset 0 1px 0 #fff0bf,
+        inset 0 -2px 0 #8a6428aa,
+        0 2px 0 #3d2a0c,
+        0 4px 8px #0009;
+      font: 700 13px var(--cond);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      border: 1px solid #5b3f16;
+      border-radius: 3px;
+      color: #1b1206;
+      text-shadow: 0 1px 0 #fff0bf88;
+      text-decoration: none;
+      padding: 10px 20px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: linear-gradient(#FFF4D2 0%, #EBC87F 40%, #D6A95C 52%, #C79A4B 53%, #D6A95C 100%);
+      color: #1b1206;
+    }
+
+    @media (max-width: 600px) {
+      .deco {
+        width: 44px;
+        height: 34px;
+        top: calc(6px + env(safe-area-inset-top));
+        background:
+          var(--l) 0 0/100% 2px,
+          var(--l) 0 0/2px 100%,
+          var(--l) 6px 6px/66% 1.5px,
+          var(--l) 6px 6px/1.5px 62%;
+        background-repeat: no-repeat;
+      }
+
+      .deco.l {
+        left: 16px;
+      }
+
+      .deco.r {
+        right: 16px;
+      }
+
+      .plate {
+        gap: 8px;
+        padding: 5px 12px;
+        max-width: calc(100% - 112px);
+      }
+
+      .plate i {
+        width: 8px;
+        height: 8px;
+        background-size: 8px 8px;
+      }
+
+      h1 {
+        font-size: 22px;
+        letter-spacing: .06em;
+        white-space: nowrap;
+      }
+
+      .subtitle {
+        font-size: 12px;
+        letter-spacing: .08em;
+        gap: 8px;
+      }
+
+      .card {
+        padding: 18px 14px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      h1 {
+        font-size: 19px;
+        letter-spacing: .04em;
+      }
+
+      .plate {
+        padding: 4px 10px;
+        gap: 6px;
+        max-width: calc(100% - 100px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <i class="deco l" aria-hidden="true"></i>
+    <i class="deco r" aria-hidden="true"></i>
+    <div class="plate">
+      <i aria-hidden="true"></i>
+      <h1>BarStock</h1>
+      <i aria-hidden="true"></i>
+    </div>
+    <div class="subtitle">First-Time Setup &amp; API Key Guide</div>
+  </header>
+
+  <main>
+    <div class="card intro">
+      <p>BarStock tracks your home bar inventory, estimates bottle levels, and suggests cocktails based on what you actually have on hand. To keep the app free and private, <strong>each user provides their own Google Gemini API key</strong>—your key stays saved locally on your device and is never shared with anyone else.</p>
+    </div>
+
+    <h2>Step 1: Get Your Free Gemini API Key</h2>
+    <section class="card">
+      <ol>
+        <li>Go to <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio</a> and sign in with your Google account.</li>
+        <li>In the left menu (or dashboard), click <strong>Get API key</strong> / <strong>API Keys</strong>.</li>
+        <li>Click <strong>Create API key</strong> and choose a project (or let AI Studio create a new one for you).</li>
+        <li>Copy the generated key temporarily—treat it like a password.</li>
+      </ol>
+    </section>
+
+    <h2>Step 2: Restrict Your API Key (Recommended)</h2>
+    <section class="card">
+      <p class="lead">Locking down your key ensures it can <em>only</em> be used for the Gemini API and nothing else in your Google account:</p>
+      <ol>
+        <li>Still in <strong>Google AI Studio &rarr; API Keys</strong>, check the restriction status next to your new key.</li>
+        <li>If it says <strong>Unrestricted</strong>, click it and select <strong>Restrict to Gemini API only</strong> (this locks it to the Generative Language / Gemini API).</li>
+        <li><em>(Optional)</em> In <strong>Google Cloud Console &rarr; APIs &amp; Services &rarr; Credentials</strong>, verify that <strong>API restrictions</strong> only has <strong>Gemini API</strong> checked.</li>
+      </ol>
+      <div class="note">
+        <strong>Note on Application Restrictions:</strong> Leave <strong>Application restrictions</strong> set to <strong>None</strong>—because BarStock runs in your phone or desktop browser (where IP addresses change constantly), setting an IP restriction will block the app from connecting.
+      </div>
+    </section>
+
+    <h2>Step 3: Add Your Key to BarStock</h2>
+    <section class="card">
+      <ol>
+        <li>Open <strong>BarStock</strong> in your browser.</li>
+        <li>Go to <strong>Settings</strong> (or the API Key prompt in the app).</li>
+        <li>Paste your Gemini API key into the <strong>API Key</strong> field and save.</li>
+        <li>Your key is stored locally on your device (<code>localStorage</code>), so AI features work right away without asking again.</li>
+      </ol>
+    </section>
+
+    <h2>Step 4: Install as an App on Your Phone (Optional)</h2>
+    <section class="card">
+      <p class="lead">For the best mobile experience (full-screen view and quick access):</p>
+      <ul>
+        <li><strong>Android (Chrome):</strong> Tap the three-dot menu (<code>&vellip;</code>) &rarr; <strong>Add to Home screen</strong> / <strong>Install app</strong>.</li>
+        <li><strong>iPhone (Safari):</strong> Tap the <strong>Share</strong> icon &rarr; <strong>Add to Home Screen</strong>.</li>
+      </ul>
+    </section>
+
+    <h2>Quick Safety Tips</h2>
+    <section class="card">
+      <ul>
+        <li><strong>Never share your API key publicly</strong>—don't paste it into screenshots, group chats, or public GitHub repos.</li>
+        <li><strong>Use one key per personal setup.</strong> If you ever think a key was exposed, go back to Google AI Studio and <strong>delete/revoke</strong> it, then generate a fresh one.</li>
+        <li><strong>No surprise bills:</strong> The standard Gemini API free tier is more than enough for personal home bar use, and you don't need to attach a billing account to get started.</li>
+      </ul>
+    </section>
+
+    <div class="back-link">
+      <a class="btn" href="./index.html">&larr; Back to BarStock</a>
+    </div>
+  </main>
+</body>
+</html>
